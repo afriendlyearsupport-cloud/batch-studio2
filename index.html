@@ -1,0 +1,4027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Batch Studio">
+<title>Batch Caption Studio — Parallel 16:9 Karaoke Editor</title>
+<style>
+  :root {
+    --bg: #0b0d12;
+    --bg-elev: #131720;
+    --card: #181d28;
+    --card-2: #1f2533;
+    --border: #2a3142;
+    --border-bright: #3c465e;
+    --text: #f3f5f9;
+    --text-dim: #9aa4b8;
+    --text-muted: #6c768a;
+    --accent: #ef4444;
+    --accent-hover: #dc2626;
+    --accent-soft: rgba(239, 68, 68, 0.14);
+    --gold: #f59e0b;
+    --gold-soft: rgba(245, 158, 11, 0.14);
+    --green: #10b981;
+    --green-soft: rgba(16, 185, 129, 0.14);
+    --blue: #3b82f6;
+    --blue-soft: rgba(59, 130, 246, 0.15);
+    --purple: #8b5cf6;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 10px 30px rgba(0,0,0,0.45);
+    --tap: 44px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input, select, textarea { font-family: inherit; color: inherit; }
+
+  /* Header */
+  .app-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(11, 13, 18, 0.94);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    padding-top: max(10px, env(safe-area-inset-top));
+  }
+  .header-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #ef4444, #b91c1c);
+    display: grid;
+    place-items: center;
+    font-weight: 900;
+    font-size: 16px;
+    letter-spacing: -0.5px;
+    box-shadow: 0 4px 14px rgba(239,68,68,0.35);
+    flex-shrink: 0;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+    line-height: 1.15;
+  }
+  .brand-sub {
+    font-size: 11px;
+    color: var(--text-dim);
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text-dim);
+    white-space: nowrap;
+  }
+  .pill.green { background: var(--green-soft); border-color: rgba(16,185,129,0.4); color: #34d399; }
+  .pill.red { background: var(--accent-soft); border-color: rgba(239,68,68,0.4); color: #fca5a5; }
+  .pill.gold { background: var(--gold-soft); border-color: rgba(245,158,11,0.4); color: #fcd34d; }
+  .pill.blue { background: var(--blue-soft); border-color: rgba(59,130,246,0.4); color: #93c5fd; }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* Buttons */
+  .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: var(--tap);
+    padding: 0 15px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-bright);
+    background: var(--card-2);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    user-select: none;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .btn:hover { background: #262e40; border-color: #4c5875; }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+  .btn-sm { min-height: 38px; padding: 0 11px; font-size: 12px; }
+  .btn-xs { min-height: 34px; padding: 0 9px; font-size: 11px; border-radius: 6px; }
+  .btn-primary {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    border-color: #f87171;
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(239,68,68,0.28);
+  }
+  .btn-primary:hover { background: linear-gradient(135deg, #f87171, #dc2626); }
+  .btn-green {
+    background: linear-gradient(135deg, #10b981, #059669);
+    border-color: #34d399;
+    color: #fff;
+  }
+  .btn-green:hover { background: linear-gradient(135deg, #34d399, #059669); }
+  .btn-blue {
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    border-color: #60a5fa;
+    color: #fff;
+  }
+  .btn-blue:hover { background: linear-gradient(135deg, #60a5fa, #2563eb); }
+  .btn-gold {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    border-color: #fbbf24;
+    color: #111827;
+  }
+  .btn-ghost {
+    background: transparent;
+    border-color: var(--border);
+    color: var(--text-dim);
+  }
+  .btn-ghost:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+
+  /* Full-coverage invisible file input overlay for bulletproof iPadOS Safari/Chrome SRT selection */
+  .file-btn {
+    position: relative;
+    overflow: hidden;
+  }
+  .file-btn input[type="file"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.0001;
+    cursor: pointer;
+    font-size: 100px;
+    z-index: 3;
+  }
+
+  /* Nav Tabs */
+  .nav-tabs {
+    max-width: 1400px;
+    margin: 12px auto 0;
+    padding: 0 16px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .tab-btn {
+    min-height: 46px;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    color: var(--text-dim);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: all 0.15s ease;
+    text-align: center;
+  }
+  .tab-btn:hover { background: var(--card); color: var(--text); }
+  .tab-btn.active {
+    background: var(--card-2);
+    border-color: var(--accent);
+    color: #fff;
+    box-shadow: inset 0 -2px 0 var(--accent);
+  }
+  .tab-count {
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    background: rgba(255,255,255,0.08);
+    color: var(--text-dim);
+  }
+  .tab-btn.active .tab-count {
+    background: var(--accent-soft);
+    color: #fca5a5;
+  }
+
+  /* Main Container */
+  .main-wrap {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 14px 16px 60px;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Cards & Banners */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px;
+    margin-bottom: 14px;
+  }
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-sub {
+    margin: 3px 0 0;
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.45;
+  }
+
+  .banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 15px;
+    border-radius: var(--radius);
+    margin-bottom: 14px;
+    border: 1px solid var(--border);
+    background: var(--card);
+  }
+  .banner-gold {
+    background: linear-gradient(90deg, rgba(245,158,11,0.14), rgba(245,158,11,0.05));
+    border-color: rgba(245,158,11,0.45);
+  }
+  .banner-blue {
+    background: linear-gradient(90deg, rgba(59,130,246,0.16), rgba(59,130,246,0.05));
+    border-color: rgba(59,130,246,0.45);
+  }
+  .banner-green {
+    background: linear-gradient(90deg, rgba(16,185,129,0.15), rgba(16,185,129,0.05));
+    border-color: rgba(16,185,129,0.4);
+  }
+  .banner-red {
+    background: linear-gradient(90deg, rgba(239,68,68,0.16), rgba(239,68,68,0.05));
+    border-color: rgba(239,68,68,0.45);
+  }
+  .hidden { display: none !important; }
+
+  /* Upload Grid */
+  .bulk-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+  }
+  .drop-box {
+    position: relative;
+    background: var(--bg-elev);
+    border: 1.5px dashed var(--border-bright);
+    border-radius: var(--radius);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 112px;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+    overflow: hidden;
+  }
+  .drop-box:hover { border-color: var(--accent); background: rgba(239,68,68,0.06); }
+  .drop-box strong { font-size: 13px; }
+  .drop-box small { font-size: 11px; color: var(--text-dim); line-height: 1.35; }
+  .drop-box .icon { font-size: 22px; line-height: 1; }
+  .drop-box input[type="file"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.0001;
+    cursor: pointer;
+    font-size: 100px;
+    z-index: 3;
+  }
+
+  /* BGM Bar */
+  .bgm-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+  .slider-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 170px;
+  }
+  .slider-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-dim);
+    font-weight: 600;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    height: 28px;
+    cursor: pointer;
+  }
+
+  /* Slot Grid */
+  .slot-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .slots-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 10px;
+  }
+  .slot-card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .slot-card.is-ready { border-color: rgba(16,185,129,0.5); }
+  .slot-card.is-partial { border-color: rgba(245,158,11,0.35); }
+  .slot-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .slot-num {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 800;
+    font-size: 14px;
+  }
+  .slot-num-badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    display: grid;
+    place-items: center;
+    background: var(--card-2);
+    border: 1px solid var(--border-bright);
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .slot-card.is-ready .slot-num-badge {
+    background: var(--green-soft);
+    border-color: rgba(16,185,129,0.5);
+    color: #34d399;
+  }
+  .slot-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 9px;
+    min-height: 44px;
+  }
+  .slot-item-meta {
+    min-width: 0;
+    flex: 1;
+  }
+  .slot-item-kind {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    font-weight: 800;
+  }
+  .slot-item-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .slot-item-name.empty { color: var(--text-muted); font-style: italic; font-weight: 500; }
+  .slot-item-sub { font-size: 10px; color: var(--text-dim); }
+  .slot-item-btns { display: flex; gap: 4px; flex-shrink: 0; }
+
+  /* Preview Studio */
+  .preview-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(290px, 1fr);
+    gap: 14px;
+  }
+  .canvas-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #050608;
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--border-bright);
+    box-shadow: var(--shadow);
+  }
+  #previewCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .transport {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .transport-time {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+    min-width: 92px;
+    text-align: center;
+  }
+  .controls-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .control-box {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 9px 10px;
+  }
+  .control-box.full { grid-column: 1 / -1; }
+  .control-box label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-dim);
+    margin-bottom: 4px;
+  }
+  .color-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  input[type="color"] {
+    width: 40px;
+    height: 36px;
+    border: 1px solid var(--border-bright);
+    border-radius: 6px;
+    padding: 2px;
+    background: var(--card);
+    cursor: pointer;
+  }
+  select, input[type="text"], input[type="number"], textarea {
+    background: var(--bg-elev);
+    border: 1px solid var(--border-bright);
+    border-radius: 8px;
+    padding: 9px 11px;
+    font-size: 13px;
+    color: var(--text);
+    width: 100%;
+    min-height: 40px;
+  }
+  select:focus, input[type="text"]:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  /* Parallel Export Controls & Lanes */
+  .export-settings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+  }
+  .checklist-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 7px;
+    max-height: 220px;
+    overflow-y: auto;
+    padding: 4px 2px;
+  }
+  .check-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    min-height: 42px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .check-chip input { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+  .check-chip.disabled { opacity: 0.45; cursor: not-allowed; }
+  .check-chip.checked { border-color: rgba(16,185,129,0.55); background: rgba(16,185,129,0.08); }
+
+  .lanes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+    gap: 10px;
+  }
+  .lane-card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .lane-card.running { border-color: rgba(59,130,246,0.7); }
+  .lane-card.done { border-color: rgba(16,185,129,0.7); }
+  .lane-card.failed { border-color: rgba(239,68,68,0.8); }
+  .lane-thumb {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #06070a;
+    position: relative;
+  }
+  .lane-thumb canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .lane-badge {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 800;
+    background: rgba(0,0,0,0.75);
+    color: #fff;
+  }
+  .lane-body { padding: 9px 10px; display: flex; flex-direction: column; gap: 6px; }
+  .lane-title { font-size: 12px; font-weight: 800; display: flex; justify-content: space-between; gap: 6px; }
+  .prog-track {
+    width: 100%;
+    height: 7px;
+    border-radius: 999px;
+    background: #0e1118;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .prog-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #3b82f6, #10b981);
+    transition: width 0.15s linear;
+  }
+  .lane-card.failed .prog-fill { background: var(--accent); }
+  .lane-meta { font-size: 11px; color: var(--text-dim); display: flex; justify-content: space-between; }
+
+  /* Downloads Tray */
+  .downloads-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 10px;
+  }
+  .dl-card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .dl-card.downloaded { border-color: rgba(16,185,129,0.55); }
+  .dl-name { font-size: 13px; font-weight: 800; word-break: break-word; }
+  .dl-meta { font-size: 11px; color: var(--text-dim); display: flex; flex-wrap: wrap; gap: 8px; }
+  .dl-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  /* Diagnostic Log */
+  .log-box {
+    background: #090b10;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 10px;
+    max-height: 210px;
+    overflow-y: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--text-dim);
+  }
+  .log-ok { color: #34d399; }
+  .log-warn { color: #fbbf24; }
+  .log-err { color: #f87171; }
+  .log-info { color: #93c5fd; }
+
+  /* Unmatched Tray */
+  .unmatched-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .unmatched-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--bg-elev);
+    border: 1px solid rgba(245,158,11,0.4);
+    border-radius: 8px;
+    padding: 9px 10px;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    z-index: 90;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    width: min(680px, 100%);
+    max-height: 90dvh;
+    overflow-y: auto;
+    background: var(--card);
+    border: 1px solid var(--border-bright);
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .modal video {
+    width: 100%;
+    border-radius: 10px;
+    background: #000;
+    max-height: 55dvh;
+  }
+  .toast-wrap {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    left: 18px;
+    pointer-events: none;
+    z-index: 120;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .toast {
+    pointer-events: auto;
+    max-width: 520px;
+    background: #1f2937;
+    border: 1px solid var(--border-bright);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.55);
+  }
+  .toast.ok { border-color: #10b981; background: #0f2c23; color: #a7f3d0; }
+  .toast.err { border-color: #ef4444; background: #331416; color: #fecaca; }
+  .toast.warn { border-color: #f59e0b; background: #33240d; color: #fde68a; }
+
+  /* Turbo Cards */
+  .turbo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 12px;
+  }
+  .code-preview {
+    background: #090b10;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    line-height: 1.5;
+    max-height: 260px;
+    overflow: auto;
+    white-space: pre;
+    color: #d1d5db;
+  }
+
+  .sep { height: 1px; background: var(--border); margin: 12px 0; }
+
+  @media (max-width: 900px) {
+    .preview-layout { grid-template-columns: 1fr; }
+    .nav-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 520px) {
+    .controls-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-badge">BC</div>
+      <div>
+        <h1>Batch Caption Studio</h1>
+        <div class="brand-sub">
+          <span class="pill red">16:9 Landscape</span>
+          <span class="pill green" id="persistPill">Auto-Save Ready</span>
+          <span class="pill blue" id="codecPill">Codec: Detecting...</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn btn-gold btn-sm" id="btnLoadDemo">✨ Load 3 Demo Videos</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="btnSampleSrt">↓ Sample 1srt.srt</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="btnResetAll">Reset</button>
+    </div>
+  </div>
+</header>
+
+<nav class="nav-tabs" aria-label="Workspace tabs">
+  <button type="button" class="tab-btn active" data-tab="media">1. Media &amp; SRT <span class="tab-count" id="tabReadyCount">0/24</span></button>
+  <button type="button" class="tab-btn" data-tab="style">2. Caption &amp; Preview</button>
+  <button type="button" class="tab-btn" data-tab="export">3. Parallel Export <span class="tab-count" id="tabExportCount">0</span></button>
+  <button type="button" class="tab-btn" data-tab="turbo">4. Turbo (FFmpeg / Colab)</button>
+</nav>
+
+<main class="main-wrap">
+
+  <!-- Recovery Banner -->
+  <div class="banner banner-blue hidden" id="recoveryBanner">
+    <div>
+      <strong style="font-size:14px;">Previous session found in browser storage (IndexedDB)</strong>
+      <div class="card-sub" id="recoveryInfo">Saved files and exported videos are ready to restore without data loss.</div>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button type="button" class="btn btn-blue btn-sm" id="btnRestoreSession">Restore Session</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="btnDiscardSession">Start Fresh</button>
+    </div>
+  </div>
+
+  <!-- TAB 1: MEDIA & SRT -->
+  <section class="tab-panel active" id="panel-media">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Bulk Upload &amp; Auto Number Matching</h2>
+          <p class="card-sub">Upload numbered voices (<code>1.mp3</code>, <code>voice_12.m4a</code>), backgrounds (<code>1.mp4</code>, <code>bg_04.mp4</code>), and SRTs (<code>1srt.srt</code>, <code>2srt</code>, <code>24srt.srt</code>). Zero file-type filters are used so iPadOS never greys out <code>.srt</code> files.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm" id="btnAddSlot">+ Add Slot</button>
+          <button type="button" class="btn btn-sm btn-ghost" id="btnToggleLog">Diagnostic Log (<span id="logCount">0</span>)</button>
+        </div>
+      </div>
+
+      <div class="bulk-grid">
+        <div class="drop-box" role="button" tabindex="0">
+          <div class="icon">🎙️</div>
+          <strong>Bulk Upload Voices (1–24+)</strong>
+          <small>MP3, M4A, WAV, AAC, OGG<br>Matches number in filename</small>
+          <input type="file" multiple id="bulkVoiceInput" aria-label="Bulk upload voices">
+        </div>
+        <div class="drop-box" role="button" tabindex="0">
+          <div class="icon">🎬</div>
+          <strong>Bulk Upload Backgrounds (1–24+)</strong>
+          <small>MP4, MOV, WebM (auto-loops)<br>Matches number in filename</small>
+          <input type="file" multiple id="bulkBgInput" aria-label="Bulk upload background videos">
+        </div>
+        <div class="drop-box" role="button" tabindex="0">
+          <div class="icon">💬</div>
+          <strong>Bulk Upload SRT Files (1srt–24srt)</strong>
+          <small>All SRT / VTT / TXT / extensionless<br>UTF-8, UTF-16 &amp; Win-1252 supported</small>
+          <input type="file" multiple id="bulkSrtInput" aria-label="Bulk upload SRT files">
+        </div>
+        <div class="drop-box" role="button" tabindex="0">
+          <div class="icon">📦</div>
+          <strong>Smart Auto-Sort (Mixed Files)</strong>
+          <small>Select voices + videos + SRTs together<br>Routes by extension &amp; number</small>
+          <input type="file" multiple id="bulkMixedInput" aria-label="Smart mixed upload">
+        </div>
+      </div>
+    </div>
+
+    <!-- Common BGM -->
+    <div class="card">
+      <div class="card-head" style="margin-bottom:8px;">
+        <div>
+          <h2 class="card-title">Common Background Music (All Videos)</h2>
+          <p class="card-sub">Loops softly under every voiceover with smooth 2s fade-in and fade-out.</p>
+        </div>
+        <span class="pill" id="bgmStatusPill">No BGM selected</span>
+      </div>
+      <div class="bgm-row">
+        <label class="btn btn-sm file-btn">
+          <span>♪ Choose BGM Audio</span>
+          <input type="file" id="bgmInput" aria-label="Choose background music">
+        </label>
+        <button type="button" class="btn btn-sm btn-ghost" id="btnBgmClear" disabled>Remove</button>
+        <button type="button" class="btn btn-sm btn-ghost" id="btnBgmTogglePlay" disabled>▶ Test BGM</button>
+        <div class="slider-group">
+          <div class="slider-label"><span>BGM Volume</span><strong id="bgmVolVal">10%</strong></div>
+          <input type="range" id="bgmVolRange" min="0" max="50" step="1" value="10">
+        </div>
+        <label style="display:flex; align-items:center; gap:7px; font-size:12px; font-weight:700; cursor:pointer; min-height:38px;">
+          <input type="checkbox" id="bgmEnabled" checked style="width:18px; height:18px; accent-color:var(--accent);">
+          Mix BGM into videos
+        </label>
+        <div class="slider-group" style="min-width:140px;">
+          <div class="slider-label"><span>Fade In/Out</span><strong id="bgmFadeVal">2.0s</strong></div>
+          <input type="range" id="bgmFadeRange" min="0" max="5" step="0.5" value="2">
+        </div>
+      </div>
+    </div>
+
+    <!-- Unmatched Files Tray -->
+    <div class="card hidden" id="unmatchedCard">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title" style="color:#fcd34d;">Unmatched Files Tray (<span id="unmatchedCount">0</span>)</h2>
+          <p class="card-sub">These files didn’t have a clear slot number. Assign them manually so nothing is dropped.</p>
+        </div>
+        <button type="button" class="btn btn-xs btn-ghost" id="btnClearUnmatched">Clear Tray</button>
+      </div>
+      <div class="unmatched-list" id="unmatchedList"></div>
+    </div>
+
+    <!-- Diagnostic Log -->
+    <div class="card hidden" id="logCard">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Import &amp; System Diagnostic Log</h2>
+          <p class="card-sub">Shows encoding, cue counts, slot matching, codec detection, and IndexedDB events.</p>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-xs" id="btnTestDemoSrt1">Test Demo SRT → #1</button>
+          <button type="button" class="btn btn-xs btn-ghost" id="btnClearLog">Clear Log</button>
+        </div>
+      </div>
+      <div class="log-box" id="logBox"></div>
+    </div>
+
+    <!-- Slots Grid -->
+    <div class="card">
+      <div class="slot-toolbar">
+        <div>
+          <h2 class="card-title">Video Slots (<span id="slotTotalCount">24</span>)</h2>
+          <p class="card-sub">Each slot needs a Voice + Background + SRT (a slot with only Voice + SRT can also render on a dark ambient fallback if desired).</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select id="slotFilter" style="width:auto; min-width:140px;">
+            <option value="all">Show: All Slots</option>
+            <option value="ready">Ready Only</option>
+            <option value="filled">Has Any File</option>
+            <option value="missing">Incomplete</option>
+          </select>
+          <button type="button" class="btn btn-sm btn-green" id="btnGoExport">Go to Parallel Export →</button>
+        </div>
+      </div>
+      <div class="slots-grid" id="slotsGrid"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: STYLE & PREVIEW -->
+  <section class="tab-panel" id="panel-style">
+    <div class="preview-layout">
+      <div class="card">
+        <div class="card-head" style="margin-bottom:10px;">
+          <div>
+            <h2 class="card-title">Live 16:9 Landscape Preview</h2>
+            <p class="card-sub">Matched to your reference video (<code>IMG_0503.mov</code>): two-pass white-outlined karaoke text on a dark translucent bottom strip.</p>
+          </div>
+          <select id="previewSlotSelect" style="width:auto; min-width:145px;"></select>
+        </div>
+        <div class="canvas-frame">
+          <canvas id="previewCanvas" width="1280" height="720"></canvas>
+        </div>
+        <div class="transport">
+          <button type="button" class="btn btn-primary btn-sm" id="btnPreviewPlay">▶ Play</button>
+          <button type="button" class="btn btn-sm btn-ghost" id="btnPreviewReset">↺ 0:00</button>
+          <input type="range" id="previewScrub" min="0" max="10" step="0.05" value="0" style="flex:1; min-width:120px;">
+          <div class="transport-time" id="previewTime">0:00 / 0:10</div>
+        </div>
+        <div class="card-sub" id="previewCueInfo" style="margin-top:8px;">Load a slot or click “Load 3 Demo Videos” to preview live video + voice + soft BGM + karaoke captions.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Caption Style Controls</h2>
+            <p class="card-sub">Two-pass render: Pass 1 draws thick rounded white outer border; Pass 2 fills inactive words dark and active word red.</p>
+          </div>
+          <button type="button" class="btn btn-xs btn-ghost" id="btnResetStyle">Default Style</button>
+        </div>
+
+        <div class="controls-grid">
+          <div class="control-box full">
+            <label>Font Stack (or load local TTF/OTF/WOFF2)</label>
+            <select id="styleFontFamily">
+              <option value='"Arial Black", "Roboto", "Helvetica Neue", system-ui, sans-serif'>Reference Ultra Bold (Arial Black / Roboto Black)</option>
+              <option value='"Helvetica Neue", Arial, system-ui, sans-serif'>Bold Clean Sans (Helvetica Neue / Arial)</option>
+              <option value='Impact, "Arial Black", sans-serif'>Compact Heavy (Impact / Arial Black)</option>
+              <option value='system-ui, -apple-system, sans-serif'>iPadOS System Heavy</option>
+            </select>
+            <div style="margin-top:7px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <label class="btn btn-xs file-btn" style="margin:0;">
+                <span>Load Custom Font (.ttf/.woff2)</span>
+                <input type="file" id="customFontInput" aria-label="Load custom font file">
+              </label>
+              <span class="card-sub" id="customFontStatus" style="margin:0;">Using built-in font stack</span>
+            </div>
+          </div>
+
+          <div class="control-box">
+            <label>Font Size <strong id="valFontSize">7.8%</strong></label>
+            <input type="range" id="styleFontSize" min="4.5" max="11.5" step="0.1" value="7.8">
+          </div>
+          <div class="control-box">
+            <label>White Outline <strong id="valStroke">0.19x</strong></label>
+            <input type="range" id="styleStroke" min="0.06" max="0.32" step="0.01" value="0.19">
+          </div>
+          <div class="control-box">
+            <label>Strip Height <strong id="valStripH">26%</strong></label>
+            <input type="range" id="styleStripH" min="16" max="38" step="1" value="26">
+          </div>
+          <div class="control-box">
+            <label>Strip Opacity <strong id="valStripOp">85%</strong></label>
+            <input type="range" id="styleStripOp" min="0" max="100" step="1" value="85">
+          </div>
+          <div class="control-box">
+            <label>Line Spacing <strong id="valLineGap">1.18x</strong></label>
+            <input type="range" id="styleLineGap" min="0.95" max="1.5" step="0.02" value="1.18">
+          </div>
+          <div class="control-box">
+            <label>Text Y Offset <strong id="valTextOffset">0%</strong></label>
+            <input type="range" id="styleTextOffset" min="-6" max="6" step="0.5" value="0">
+          </div>
+
+          <div class="control-box">
+            <label>Active Word</label>
+            <div class="color-row">
+              <input type="color" id="styleActiveColor" value="#ff1a1a">
+              <span style="font-size:12px; font-weight:700;" id="lblActiveColor">#FF1A1A</span>
+            </div>
+          </div>
+          <div class="control-box">
+            <label>Inactive Words</label>
+            <div class="color-row">
+              <input type="color" id="styleInactiveColor" value="#0d0d0d">
+              <span style="font-size:12px; font-weight:700;" id="lblInactiveColor">#0D0D0D</span>
+            </div>
+          </div>
+          <div class="control-box">
+            <label>Outline Stroke</label>
+            <div class="color-row">
+              <input type="color" id="styleOutlineColor" value="#ffffff">
+              <span style="font-size:12px; font-weight:700;" id="lblOutlineColor">#FFFFFF</span>
+            </div>
+          </div>
+          <div class="control-box">
+            <label>Strip Color</label>
+            <div class="color-row">
+              <input type="color" id="styleStripColor" value="#0a0a0a">
+              <span style="font-size:12px; font-weight:700;" id="lblStripColor">#0A0A0A</span>
+            </div>
+          </div>
+
+          <div class="control-box full">
+            <label style="justify-content:flex-start; gap:8px; cursor:pointer;">
+              <input type="checkbox" id="styleKaraokeEnabled" checked style="width:18px; height:18px; accent-color:var(--accent);">
+              Enable active-word karaoke highlight (red moving word)
+            </label>
+            <label style="justify-content:flex-start; gap:8px; cursor:pointer; margin-top:6px;">
+              <input type="checkbox" id="styleForceTwoLines" checked style="width:18px; height:18px; accent-color:var(--accent);">
+              Auto-balance cues into clean 2-line blocks (chunks long cues)
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: PARALLEL EXPORT & DOWNLOADS -->
+  <section class="tab-panel" id="panel-export">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Parallel Batch Export Engine</h2>
+          <p class="card-sub">Renders multiple videos <strong>simultaneously</strong> inside one shared audio context &amp; unified frame scheduler. Completed videos auto-save to IndexedDB immediately before download.</p>
+        </div>
+        <span class="pill green" id="exportEngineStatus">Idle</span>
+      </div>
+
+      <div class="export-settings-grid">
+        <div>
+          <label class="card-sub" style="display:block; margin-bottom:4px; font-weight:700;">Parallel Mode / Lanes</label>
+          <select id="expConcurrency">
+            <option value="0" selected>All At Once (Full Parallel)</option>
+            <option value="2">2 Simultaneous Lanes (iPad Safe)</option>
+            <option value="3">3 Simultaneous Lanes</option>
+            <option value="4">4 Simultaneous Lanes</option>
+            <option value="6">6 Simultaneous Lanes</option>
+            <option value="8">8 Simultaneous Lanes</option>
+            <option value="12">12 Simultaneous Lanes</option>
+            <option value="1">1 Sequential (Lowest RAM)</option>
+          </select>
+        </div>
+        <div>
+          <label class="card-sub" style="display:block; margin-bottom:4px; font-weight:700;">Resolution (16:9)</label>
+          <select id="expResolution">
+            <option value="1280x720" selected>1280×720 (720p — Fast &amp; Balanced)</option>
+            <option value="1920x1080">1920×1080 (1080p Full HD)</option>
+            <option value="854x480">854×480 (480p — Ultra Safe RAM)</option>
+          </select>
+        </div>
+        <div>
+          <label class="card-sub" style="display:block; margin-bottom:4px; font-weight:700;">Frame Rate (FPS)</label>
+          <select id="expFps">
+            <option value="30" selected>30 FPS (Standard YouTube)</option>
+            <option value="24">24 FPS (Smaller / Faster)</option>
+          </select>
+        </div>
+        <div>
+          <label class="card-sub" style="display:block; margin-bottom:4px; font-weight:700;">Video Bitrate</label>
+          <select id="expBitrate">
+            <option value="2500000">2.5 Mbps (Lightest ZIP)</option>
+            <option value="4000000" selected>4.0 Mbps (Recommended)</option>
+            <option value="6000000">6.0 Mbps (High Quality)</option>
+            <option value="8000000">8.0 Mbps (Max Quality)</option>
+          </select>
+        </div>
+        <div>
+          <label class="card-sub" style="display:block; margin-bottom:4px; font-weight:700;">Delivery Mode</label>
+          <select id="expDelivery">
+            <option value="tray" selected>Keep in Downloads Tray (+ IndexedDB)</option>
+            <option value="autodownload">Auto-Download Each &amp; Free RAM</option>
+            <option value="folder">Save Directly to Folder (Desktop)</option>
+          </select>
+        </div>
+        <div>
+          <label class="card-sub" style="display:block; margin-bottom:4px; font-weight:700;">Filename Template</label>
+          <input type="text" id="expFilenameTpl" value="video_{num}_{name}">
+        </div>
+      </div>
+      <div class="card-sub" style="margin-top:6px;">
+        Example filename: <strong id="expFilenamePreview" style="color:#fff;">video_01_slot1.webm</strong>
+        &nbsp;•&nbsp; Note: On iPadOS Safari, for 24 long (10–15 min) videos, <strong>2–4 lanes</strong> or <strong>Tab 4 Turbo (Google Colab)</strong> avoids tab memory reloads.
+      </div>
+
+      <div class="sep"></div>
+
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+          <strong style="font-size:13px;">Select Slots (<span id="selectedCount">0</span>)</strong>
+          <button type="button" class="btn btn-xs" id="btnSelAll">Select Ready</button>
+          <button type="button" class="btn btn-xs btn-ghost" id="btnSelNone">None</button>
+          <input type="text" id="expRangeInput" placeholder="Range e.g. 1-6" style="width:118px; min-height:34px; padding:4px 8px; font-size:12px;">
+          <button type="button" class="btn btn-xs" id="btnSelRange">Apply</button>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" id="btnStartExport">🚀 Export Selected Together</button>
+          <button type="button" class="btn btn-gold hidden" id="btnPauseExport">⏸ Pause</button>
+          <button type="button" class="btn btn-ghost hidden" id="btnCancelExport">■ Cancel All</button>
+          <button type="button" class="btn btn-blue hidden" id="btnRetryFailed">↻ Retry Failed</button>
+        </div>
+      </div>
+
+      <div class="checklist-grid" id="exportChecklist"></div>
+    </div>
+
+    <!-- Live Parallel Lanes Dashboard -->
+    <div class="card hidden" id="lanesCard">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Live Parallel Render Lanes</h2>
+          <p class="card-sub" id="overallProgressText">Preparing lanes...</p>
+        </div>
+        <span class="pill blue" id="wakeLockPill">Wake Lock: Off</span>
+      </div>
+      <div class="prog-track" style="height:10px; margin-bottom:12px;">
+        <div class="prog-fill" id="overallProgFill"></div>
+      </div>
+      <div class="lanes-grid" id="lanesGrid"></div>
+    </div>
+
+    <!-- Memory Guard Banner -->
+    <div class="banner banner-gold hidden" id="memGuardBanner">
+      <div>
+        <strong style="font-size:13px;">⚠️ Memory Guard: Total export size exceeds 350 MB (<span id="memGuardSize">0 MB</span>)</strong>
+        <div class="card-sub">Building a single huge ZIP inside mobile/iPad RAM can trigger a page reload. Prefer <strong>↗ Share / Save</strong> per card or <strong>Download All Safe (1.5s gap)</strong>.</div>
+      </div>
+    </div>
+
+    <!-- Downloads Tray -->
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Downloads Tray (<span id="dlCount">0</span> videos • <span id="dlTotalSize">0 MB</span>)</h2>
+          <p class="card-sub">All completed videos use incremental CRC32 + zero-copy streaming ZIP (STORE mode) and 5-minute Object URLs to prevent refresh glitches.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-green btn-sm" id="btnDownloadZip" disabled>📦 Download All as ZIP</button>
+          <button type="button" class="btn btn-blue btn-sm" id="btnDownloadAllSafe" disabled>↓ Download All Safe (1.5s)</button>
+          <button type="button" class="btn btn-sm btn-ghost" id="btnDownloadRemaining" disabled>Remaining Only</button>
+          <button type="button" class="btn btn-sm btn-ghost" id="btnClearExports" disabled>Clear Tray</button>
+        </div>
+      </div>
+      <div class="downloads-grid" id="downloadsGrid">
+        <div class="card-sub" style="padding:12px;">No exported videos yet. Load files (or click “Load 3 Demo Videos”) and press <strong>Export Selected Together</strong>.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: TURBO PARALLEL EXPORT -->
+  <section class="tab-panel" id="panel-turbo">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Turbo Parallel Export Pack (FFmpeg / Google Colab)</h2>
+          <p class="card-sub">Best for 24 long videos (10–15 min each): renders at 10×–30× real-time speed on desktop CPU/GPU or free Google Colab without touching iPad RAM.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="btnDownloadTurboPack">📦 Download Complete Batch Pack (.zip)</button>
+      </div>
+
+      <div class="turbo-grid">
+        <div class="control-box">
+          <strong style="font-size:13px;">1. Pixel-Matched `.ass` Karaoke Subtitles</strong>
+          <p class="card-sub" style="margin-bottom:10px;">Generates per-word two-layer <code>.ass</code> files matching your exact bottom strip, white border, dark inactive fill, and red active word.</p>
+          <button type="button" class="btn btn-sm" id="btnDlAssZip">↓ Download Subtitles Only (.zip)</button>
+        </div>
+        <div class="control-box">
+          <strong style="font-size:13px;">2. macOS / Linux Parallel Script</strong>
+          <p class="card-sub" style="margin-bottom:10px;">Uses <code>xargs -P</code> to run multiple FFmpeg encodes at once with looping video and faded soft BGM.</p>
+          <button type="button" class="btn btn-sm" id="btnDlSh">↓ Download render_all_parallel.sh</button>
+        </div>
+        <div class="control-box">
+          <strong style="font-size:13px;">3. Windows PowerShell Parallel Script</strong>
+          <p class="card-sub" style="margin-bottom:10px;">Uses <code>ForEach-Object -Parallel</code> for multi-core Windows FFmpeg batch rendering.</p>
+          <button type="button" class="btn btn-sm" id="btnDlBat">↓ Download render_all_parallel.ps1</button>
+        </div>
+        <div class="control-box">
+          <strong style="font-size:13px;">4. Google Colab Notebook (iPad Friendly!)</strong>
+          <p class="card-sub" style="margin-bottom:10px;">Runs in Google’s cloud with <code>ThreadPoolExecutor</code> + auto GPU (<code>h264_nvenc</code>) support.</p>
+          <button type="button" class="btn btn-sm btn-blue" id="btnDlColab">↓ Download Colab .ipynb</button>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+      <div class="card-head" style="margin-bottom:8px;">
+        <strong style="font-size:13px;">Script / ASS Preview</strong>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-xs" id="btnPrevAss">Preview .ASS (#1/first)</button>
+          <button type="button" class="btn btn-xs btn-ghost" id="btnPrevSh">Preview .sh</button>
+          <button type="button" class="btn btn-xs btn-ghost" id="btnPrevReadme">Preview README</button>
+        </div>
+      </div>
+      <div class="code-preview" id="turboPreviewBox">Click a preview button above to inspect generated .ASS subtitles or FFmpeg commands.</div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Paste SRT Modal -->
+<div class="modal-backdrop" id="pasteModal">
+  <div class="modal">
+    <div class="card-head">
+      <h3 class="card-title" id="pasteModalTitle">Paste SRT for Slot #1</h3>
+      <button type="button" class="btn btn-xs btn-ghost" id="btnClosePasteModal">✕ Close</button>
+    </div>
+    <p class="card-sub" style="margin-bottom:8px;">Paste raw <code>.srt</code> or <code>.vtt</code> subtitle content below. It will be parsed and auto-saved immediately.</p>
+    <textarea id="pasteSrtText" rows="10" placeholder="1&#10;00:00:00,000 --> 00:00:03,000&#10;35 soul healing prayers, from the Psalms,"></textarea>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
+      <button type="button" class="btn btn-ghost btn-sm" id="btnCancelPaste">Cancel</button>
+      <button type="button" class="btn btn-primary btn-sm" id="btnSavePaste">Save SRT to Slot</button>
+    </div>
+  </div>
+</div>
+
+<!-- Video Preview Modal -->
+<div class="modal-backdrop" id="videoModal">
+  <div class="modal">
+    <div class="card-head">
+      <h3 class="card-title" id="videoModalTitle">Exported Video Preview</h3>
+      <button type="button" class="btn btn-xs btn-ghost" id="btnCloseVideoModal">✕ Close</button>
+    </div>
+    <video id="videoModalEl" controls playsinline></video>
+    <div class="card-sub" id="videoModalMeta" style="margin-top:8px;"></div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+   * 1. STATE, DEFAULT STYLE (MATCHED TO IMG_0503.mov), & UTILITIES
+   * ========================================================================= */
+  const DEFAULT_STYLE = {
+    fontFamily: '"Arial Black", "Roboto", "Helvetica Neue", system-ui, sans-serif',
+    customFontName: '',
+    fontSizePct: 7.8,
+    strokeRatio: 0.19,
+    stripHeightPct: 26,
+    stripOpacity: 0.85,
+    lineGapRatio: 1.18,
+    textOffsetPct: 0,
+    activeColor: '#ff1a1a',
+    inactiveColor: '#0d0d0d',
+    outlineColor: '#ffffff',
+    stripColor: '#0a0a0a',
+    karaokeEnabled: true,
+    forceTwoLines: true
+  };
+
+  const state = {
+    slots: [],
+    bgm: {
+      blob: null,
+      name: '',
+      duration: 0,
+      volume: 0.10,
+      enabled: true,
+      fadeSec: 2.0,
+      url: ''
+    },
+    style: { ...DEFAULT_STYLE },
+    unmatched: [],
+    logs: [],
+    exports: [], // { id, slotNum, filename, mimeType, ext, size, duration, width, height, blob, crc32, downloaded, createdAt }
+    selectedForExport: new Set(),
+    exportRunning: false,
+    exportPaused: false,
+    exportCancelRequested: false,
+    activeLanes: new Map(), // slotNum -> laneObj
+    detectedCodec: { mimeType: 'video/webm', ext: 'webm', label: 'WebM (fallback)' },
+    previewSlotNum: 1,
+    pasteTargetSlot: null,
+    urlPool: [], // track object URLs for delayed revocation (5 min)
+    wakeLock: null,
+    hasUnsavedActivity: false
+  };
+
+  const URL_LIFETIME_MS = 300000; // 5 minutes
+  const MEM_GUARD_BYTES = 350 * 1024 * 1024; // 350 MB
+
+  function createEmptySlot(num) {
+    return {
+      num,
+      voice: null, // { blob, name, duration, url, isDemo, demoTheme }
+      bg: null,    // { blob, name, duration, url, isDemo, demoTheme }
+      srt: null    // { rawText, name, cues, encoding }
+    };
+  }
+
+  for (let i = 1; i <= 24; i++) state.slots.push(createEmptySlot(i));
+
+  const $ = id => document.getElementById(id);
+
+  function fmtTime(sec) {
+    if (!Number.isFinite(sec) || sec < 0) sec = 0;
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${m}:${String(s).padStart(2, '0')}`;
+  }
+
+  function fmtBytes(bytes) {
+    if (!bytes || bytes <= 0) return '0 MB';
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+  }
+
+  function pad2(n) {
+    return String(n).padStart(2, '0');
+  }
+
+  function sanitizeFilename(name) {
+    return String(name || 'video')
+      .replace(/\.[^/.]+$/, '')
+      .replace(/[^a-zA-Z0-9_\- ]+/g, '_')
+      .trim()
+      .replace(/\s+/g, '_')
+      .slice(0, 48) || 'video';
+  }
+
+  function escHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function toast(msg, kind = '') {
+    const el = document.createElement('div');
+    el.className = `toast ${kind}`;
+    el.textContent = msg;
+    $('toastWrap').appendChild(el);
+    setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; }, 3100);
+    setTimeout(() => el.remove(), 3450);
+  }
+
+  function addLog(msg, level = 'info') {
+    const ts = new Date().toLocaleTimeString([], { hour12: false });
+    state.logs.push({ ts, msg, level });
+    if (state.logs.length > 250) state.logs.shift();
+    $('logCount').textContent = String(state.logs.length);
+    const box = $('logBox');
+    if (box) {
+      const line = document.createElement('div');
+      line.className = `log-${level}`;
+      line.textContent = `[${ts}] ${msg}`;
+      box.appendChild(line);
+      box.scrollTop = box.scrollHeight;
+    }
+  }
+
+  function createSafeUrl(blob, autoRevokeAfterMs = 0) {
+    if (!blob) return '';
+    const url = URL.createObjectURL(blob);
+    state.urlPool.push(url);
+    if (autoRevokeAfterMs > 0) {
+      setTimeout(() => {
+        try { URL.revokeObjectURL(url); } catch (_) {}
+      }, autoRevokeAfterMs);
+    }
+    return url;
+  }
+
+  function triggerSafeDownload(blob, filename) {
+    const url = createSafeUrl(blob, URL_LIFETIME_MS);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.rel = 'noopener noreferrer';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => a.remove(), 400);
+  }
+
+  /* =========================================================================
+   * 2. INCREMENTAL CRC32 & PURE-JS ZERO-COPY STORE-MODE ZIP BUILDER
+   * ========================================================================= */
+  const CRC_TABLE = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+    CRC_TABLE[i] = c >>> 0;
+  }
+
+  function crc32Update(crc, uint8Arr) {
+    let c = (crc ^ 0xffffffff) >>> 0;
+    for (let i = 0; i < uint8Arr.length; i++) {
+      c = (CRC_TABLE[(c ^ uint8Arr[i]) & 0xff] ^ (c >>> 8)) >>> 0;
+    }
+    return (c ^ 0xffffffff) >>> 0;
+  }
+
+  async function crc32BlobChunked(blob) {
+    const CHUNK = 1024 * 1024; // 1 MB chunked slice
+    let crc = 0;
+    for (let offset = 0; offset < blob.size; offset += CHUNK) {
+      const buf = await blob.slice(offset, Math.min(offset + CHUNK, blob.size)).arrayBuffer();
+      crc = crc32Update(crc, new Uint8Array(buf));
+    }
+    return crc >>> 0;
+  }
+
+  function dosDateTime(date = new Date()) {
+    const year = Math.max(1980, date.getFullYear());
+    const dosTime = ((date.getHours() & 0x1f) << 11) |
+                    ((date.getMinutes() & 0x3f) << 5) |
+                    (Math.floor(date.getSeconds() / 2) & 0x1f);
+    const dosDate = (((year - 1980) & 0x7f) << 9) |
+                    (((date.getMonth() + 1) & 0x0f) << 5) |
+                    (date.getDate() & 0x1f);
+    return { dosTime, dosDate };
+  }
+
+  // Zero-copy streaming ZIP assembly using Blob parts (STORE mode, method 0)
+  async function buildStoreZipBlob(entries) {
+    // entries: [{ name: string, blob: Blob, crc32?: number }]
+    const encoder = new TextEncoder();
+    const parts = [];
+    const centralDir = [];
+    let offset = 0;
+    const { dosTime, dosDate } = dosDateTime();
+
+    for (const entry of entries) {
+      const nameBytes = encoder.encode(entry.name);
+      const size = entry.blob.size >>> 0;
+      const crc = (typeof entry.crc32 === 'number' && !Number.isNaN(entry.crc32))
+        ? (entry.crc32 >>> 0)
+        : await crc32BlobChunked(entry.blob);
+
+      // Local file header (30 bytes + name)
+      const lfh = new ArrayBuffer(30 + nameBytes.length);
+      const lv = new DataView(lfh);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x0800, true); // UTF-8 filename flag
+      lv.setUint16(8, 0, true);      // STORE (no compression)
+      lv.setUint16(10, dosTime, true);
+      lv.setUint16(12, dosDate, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, size, true);
+      lv.setUint32(22, size, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lv.setUint16(28, 0, true);
+      new Uint8Array(lfh, 30).set(nameBytes);
+
+      parts.push(new Uint8Array(lfh));
+      parts.push(entry.blob); // ZERO-COPY! Does not pull full video into JS RAM array.
+
+      // Central directory header (46 bytes + name)
+      const cdh = new ArrayBuffer(46 + nameBytes.length);
+      const cv = new DataView(cdh);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, dosTime, true);
+      cv.setUint16(14, dosDate, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, size, true);
+      cv.setUint32(24, size, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset >>> 0, true);
+      new Uint8Array(cdh, 46).set(nameBytes);
+      centralDir.push(new Uint8Array(cdh));
+
+      offset += 30 + nameBytes.length + size;
+    }
+
+    let cdSize = 0;
+    for (const c of centralDir) {
+      parts.push(c);
+      cdSize += c.byteLength;
+    }
+
+    const eocd = new ArrayBuffer(22);
+    const ev = new DataView(eocd);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, entries.length, true);
+    ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, cdSize >>> 0, true);
+    ev.setUint32(16, offset >>> 0, true);
+    ev.setUint16(20, 0, true);
+    parts.push(new Uint8Array(eocd));
+
+    return new Blob(parts, { type: 'application/zip' });
+  }
+
+  /* =========================================================================
+   * 3. INDEXEDDB PERSISTENCE & ANTI-REFRESH RECOVERY
+   * ========================================================================= */
+  const DB_NAME = 'BatchCaptionStudioDB';
+  const DB_VERSION = 1;
+  let dbPromise = null;
+
+  function openDB() {
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise((resolve, reject) => {
+      if (!('indexedDB' in window)) {
+        reject(new Error('IndexedDB unavailable'));
+        return;
+      }
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains('settings')) db.createObjectStore('settings');
+        if (!db.objectStoreNames.contains('slots')) db.createObjectStore('slots');
+        if (!db.objectStoreNames.contains('bgm')) db.createObjectStore('bgm');
+        if (!db.objectStoreNames.contains('exports')) db.createObjectStore('exports');
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error || new Error('DB open failed'));
+    });
+    return dbPromise;
+  }
+
+  async function dbPut(storeName, key, val) {
+    try {
+      const db = await openDB();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        tx.objectStore(storeName).put(val, key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+      $('persistPill').textContent = 'Saved ✓';
+      $('persistPill').className = 'pill green';
+    } catch (err) {
+      $('persistPill').textContent = 'Storage Limit';
+      $('persistPill').className = 'pill gold';
+      addLog(`IndexedDB save warning (${storeName}/${key}): ${err.message || err}`, 'warn');
+    }
+  }
+
+  async function dbDelete(storeName, key) {
+    try {
+      const db = await openDB();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        tx.objectStore(storeName).delete(key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    } catch (_) {}
+  }
+
+  async function dbGetAll(storeName) {
+    try {
+      const db = await openDB();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readonly');
+        const store = tx.objectStore(storeName);
+        const res = {};
+        const req = store.openCursor();
+        req.onsuccess = (e) => {
+          const cur = e.target.result;
+          if (cur) { res[cur.key] = cur.value; cur.continue(); }
+          else resolve(res);
+        };
+        req.onerror = () => reject(req.error);
+      });
+    } catch (_) {
+      return {};
+    }
+  }
+
+  async function dbClearAll() {
+    try {
+      const db = await openDB();
+      for (const s of ['settings', 'slots', 'bgm', 'exports']) {
+        await new Promise((resolve) => {
+          const tx = db.transaction(s, 'readwrite');
+          tx.objectStore(s).clear();
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      }
+    } catch (_) {}
+  }
+
+  async function persistSlot(slot) {
+    state.hasUnsavedActivity = true;
+    const payload = {
+      num: slot.num,
+      voice: slot.voice ? {
+        blob: slot.voice.blob || null,
+        name: slot.voice.name,
+        duration: slot.voice.duration,
+        isDemo: !!slot.voice.isDemo,
+        demoTheme: slot.voice.demoTheme || 0
+      } : null,
+      bg: slot.bg ? {
+        blob: slot.bg.blob || null,
+        name: slot.bg.name,
+        duration: slot.bg.duration,
+        isDemo: !!slot.bg.isDemo,
+        demoTheme: slot.bg.demoTheme || 0
+      } : null,
+      srt: slot.srt ? {
+        rawText: slot.srt.rawText,
+        name: slot.srt.name,
+        encoding: slot.srt.encoding,
+        cues: slot.srt.cues
+      } : null
+    };
+    if (!payload.voice && !payload.bg && !payload.srt) {
+      await dbDelete('slots', slot.num);
+    } else {
+      await dbPut('slots', slot.num, payload);
+    }
+  }
+
+  async function persistBgm() {
+    if (!state.bgm.blob) {
+      await dbDelete('bgm', 'main');
+    } else {
+      await dbPut('bgm', 'main', {
+        blob: state.bgm.blob,
+        name: state.bgm.name,
+        duration: state.bgm.duration,
+        volume: state.bgm.volume,
+        enabled: state.bgm.enabled,
+        fadeSec: state.bgm.fadeSec
+      });
+    }
+  }
+
+  async function persistStyle() {
+    await dbPut('settings', 'style', state.style);
+  }
+
+  async function persistExport(exp) {
+    await dbPut('exports', exp.id, {
+      id: exp.id,
+      slotNum: exp.slotNum,
+      filename: exp.filename,
+      mimeType: exp.mimeType,
+      ext: exp.ext,
+      size: exp.size,
+      duration: exp.duration,
+      width: exp.width,
+      height: exp.height,
+      blob: exp.blob,
+      crc32: exp.crc32,
+      downloaded: !!exp.downloaded,
+      createdAt: exp.createdAt
+    });
+  }
+
+  async function checkPreviousSession() {
+    try {
+      const [slotsMap, bgmMap, expMap, settingsMap] = await Promise.all([
+        dbGetAll('slots'),
+        dbGetAll('bgm'),
+        dbGetAll('exports'),
+        dbGetAll('settings')
+      ]);
+      const slotKeys = Object.keys(slotsMap);
+      const expKeys = Object.keys(expMap);
+      const hasBgm = !!bgmMap.main;
+      if (slotKeys.length || expKeys.length || hasBgm) {
+        $('recoveryInfo').textContent =
+          `Found ${slotKeys.length} saved slot(s)${hasBgm ? ', 1 BGM track' : ''}, and ${expKeys.length} finished export(s).`;
+        $('recoveryBanner').classList.remove('hidden');
+
+        $('btnRestoreSession').onclick = async () => {
+          $('recoveryBanner').classList.add('hidden');
+          if (settingsMap.style) {
+            state.style = { ...DEFAULT_STYLE, ...settingsMap.style };
+            syncStyleInputsFromState();
+          }
+          let maxSlot = 24;
+          for (const k of slotKeys) maxSlot = Math.max(maxSlot, Number(k) || 24);
+          while (state.slots.length < maxSlot) state.slots.push(createEmptySlot(state.slots.length + 1));
+
+          for (const k of slotKeys) {
+            const saved = slotsMap[k];
+            const slot = getOrCreateSlot(saved.num);
+            if (saved.voice) {
+              slot.voice = {
+                ...saved.voice,
+                url: saved.voice.blob ? createSafeUrl(saved.voice.blob) : ''
+              };
+            }
+            if (saved.bg) {
+              slot.bg = {
+                ...saved.bg,
+                url: saved.bg.blob ? createSafeUrl(saved.bg.blob) : ''
+              };
+            }
+            if (saved.srt) slot.srt = saved.srt;
+          }
+          if (bgmMap.main) {
+            state.bgm = {
+              ...bgmMap.main,
+              url: bgmMap.main.blob ? createSafeUrl(bgmMap.main.blob) : ''
+            };
+            syncBgmUI();
+          }
+          state.exports = expKeys.map(k => expMap[k]).sort((a, b) => a.slotNum - b.slotNum);
+          state.hasUnsavedActivity = true;
+          selectAllReadySlots();
+          renderAll();
+          addLog(`Restored ${slotKeys.length} slots & ${state.exports.length} exports from IndexedDB.`, 'ok');
+          toast('Session restored safely!', 'ok');
+        };
+
+        $('btnDiscardSession').onclick = async () => {
+          await dbClearAll();
+          $('recoveryBanner').classList.add('hidden');
+          addLog('Cleared previous IndexedDB session.', 'info');
+          toast('Started fresh.', '');
+        };
+      }
+    } catch (err) {
+      addLog(`Session check skipped: ${err.message}`, 'warn');
+    }
+  }
+
+  window.addEventListener('beforeunload', (e) => {
+    const hasWork = state.exportRunning || state.exports.length > 0 || state.slots.some(s => s.voice || s.bg || s.srt);
+    if (hasWork) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
+
+  /* =========================================================================
+   * 4. SMART ENCODING READER, SRT/VTT PARSER & NUMBER MATCHER
+   * ========================================================================= */
+  async function decodeSmartText(fileOrBlob) {
+    const buf = await fileOrBlob.arrayBuffer();
+    const bytes = new Uint8Array(buf);
+    if (bytes.length >= 3 && bytes[0] === 0xEF && bytes[1] === 0xBB && bytes[2] === 0xBF) {
+      return { text: new TextDecoder('utf-8').decode(bytes.subarray(3)), encoding: 'UTF-8 BOM' };
+    }
+    if (bytes.length >= 2 && bytes[0] === 0xFF && bytes[1] === 0xFE) {
+      return { text: new TextDecoder('utf-16le').decode(bytes.subarray(2)), encoding: 'UTF-16LE' };
+    }
+    if (bytes.length >= 2 && bytes[0] === 0xFE && bytes[1] === 0xFF) {
+      return { text: new TextDecoder('utf-16be').decode(bytes.subarray(2)), encoding: 'UTF-16BE' };
+    }
+    try {
+      const strictUtf8 = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+      return { text: strictUtf8, encoding: 'UTF-8' };
+    } catch (_) {
+      try {
+        return { text: new TextDecoder('windows-1252').decode(bytes), encoding: 'Windows-1252' };
+      } catch (__) {
+        return { text: new TextDecoder('utf-8').decode(bytes), encoding: 'UTF-8 (lossy)' };
+      }
+    }
+  }
+
+  function parseTimestampToken(tok) {
+    if (!tok) return null;
+    const clean = tok.trim().replace(',', '.');
+    const parts = clean.split(':').map(Number);
+    if (parts.some(p => Number.isNaN(p))) return null;
+    if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+    if (parts.length === 2) return parts[0] * 60 + parts[1];
+    return null;
+  }
+
+  function cleanCaptionLine(line) {
+    return line
+      .replace(/^\uFEFF/, '')
+      .replace(/\{\\[^}]*\}/g, '') // strip ASS tags
+      .replace(/<[^>]+>/g, '')     // strip HTML/SRT tags
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function parseSrtText(rawText) {
+    const normalized = String(rawText || '')
+      .replace(/^\uFEFF/, '')
+      .replace(/\r\n/g, '\n')
+      .replace(/\r/g, '\n');
+
+    const lines = normalized.split('\n');
+    const cues = [];
+    const arrowRe = /^\s*([\d:,.]+)\s*-->\s*([\d:,.]+)/;
+
+    let i = 0;
+    while (i < lines.length) {
+      const line = lines[i].trim();
+      const m = arrowRe.exec(line);
+      if (m) {
+        const start = parseTimestampToken(m[1]);
+        const end = parseTimestampToken(m[2]);
+        const textLines = [];
+        i++;
+        while (i < lines.length) {
+          const cur = lines[i];
+          const curTrim = cur.trim();
+          if (curTrim === '') { i++; break; }
+          // Handle missing blank line before next cue
+          if (/^\d+$/.test(curTrim) && i + 1 < lines.length && arrowRe.test(lines[i + 1])) {
+            break;
+          }
+          if (arrowRe.test(curTrim)) break;
+          const cleaned = cleanCaptionLine(cur);
+          if (cleaned) textLines.push(cleaned);
+          i++;
+        }
+        if (start !== null && end !== null && end > start && textLines.length > 0) {
+          const joined = textLines.join(' ').replace(/\s+/g, ' ').trim();
+          if (joined) {
+            cues.push({ start, end, text: joined });
+          }
+        }
+      } else {
+        i++;
+      }
+    }
+    return cues;
+  }
+
+  function extractSlotNumber(filename) {
+    const base = String(filename || '').replace(/\.[^/.]+$/, '').trim();
+    // Handles "1srt", "24srt", "srt12", "voice_03", "bg-5", "01", "1 (copy)"
+    const mSrtAfter = base.match(/^(\d{1,3})\s*srt\b/i);
+    if (mSrtAfter) return parseInt(mSrtAfter[1], 10);
+    const mSrtBefore = base.match(/srt[_\-\s]*(\d{1,3})\b/i);
+    if (mSrtBefore) return parseInt(mSrtBefore[1], 10);
+    const mExact = base.match(/^(\d{1,3})$/);
+    if (mExact) return parseInt(mExact[1], 10);
+    const mLeading = base.match(/^(\d{1,3})[_\-\s.]/);
+    if (mLeading) return parseInt(mLeading[1], 10);
+    const mAny = base.match(/(\d{1,3})(?!.*\d)/); // last number group avoids "1080p" prefix conflicts unless it's the only one
+    if (mAny) {
+      const cleanedNoRes = base.replace(/\b(720|1080|2160|480)p\b/gi, '');
+      const mLast = cleanedNoRes.match(/(\d{1,3})(?!.*\d)/);
+      if (mLast) return parseInt(mLast[1], 10);
+    }
+    return null;
+  }
+
+  function detectFileKind(file) {
+    const name = (file.name || '').toLowerCase();
+    const type = (file.type || '').toLowerCase();
+    if (/\.(srt|vtt|txt|sub)$/.test(name) || /^\d+\s*srt$/i.test(name) || /^srt\s*\d+$/i.test(name) || type.startsWith('text/')) {
+      return 'srt';
+    }
+    if (/\.(mp4|mov|webm|m4v|mkv|avi)$/.test(name) || type.startsWith('video/')) {
+      return 'bg';
+    }
+    if (/\.(mp3|wav|m4a|aac|ogg|flac|opus)$/.test(name) || type.startsWith('audio/')) {
+      return 'voice';
+    }
+    return 'unknown';
+  }
+
+  function getOrCreateSlot(num) {
+    if (num < 1) num = 1;
+    while (state.slots.length < num) {
+      state.slots.push(createEmptySlot(state.slots.length + 1));
+    }
+    return state.slots[num - 1];
+  }
+
+  function probeMediaDuration(url, isVideo = false) {
+    return new Promise((resolve) => {
+      const el = document.createElement(isVideo ? 'video' : 'audio');
+      el.preload = 'metadata';
+      el.muted = true;
+      let done = false;
+      const finish = (dur) => {
+        if (done) return;
+        done = true;
+        el.src = '';
+        resolve(Number.isFinite(dur) && dur > 0 ? dur : 0);
+      };
+      el.onloadedmetadata = () => finish(el.duration);
+      el.onerror = () => finish(0);
+      setTimeout(() => finish(0), 4000);
+      el.src = url;
+    });
+  }
+
+  async function assignFileToSlot(kind, file, slotNum) {
+    const slot = getOrCreateSlot(slotNum);
+    if (kind === 'voice') {
+      const url = createSafeUrl(file);
+      const duration = await probeMediaDuration(url, false);
+      slot.voice = { blob: file, name: file.name, duration: duration || 10, url, isDemo: false };
+      addLog(`Voice #${slotNum} ← ${file.name} (${fmtTime(duration)})`, 'ok');
+    } else if (kind === 'bg') {
+      const url = createSafeUrl(file);
+      const duration = await probeMediaDuration(url, true);
+      slot.bg = { blob: file, name: file.name, duration: duration || 10, url, isDemo: false };
+      addLog(`BG Video #${slotNum} ← ${file.name} (${fmtTime(duration)})`, 'ok');
+    } else if (kind === 'srt') {
+      const { text, encoding } = await decodeSmartText(file);
+      const cues = parseSrtText(text);
+      if (cues.length === 0) {
+        addLog(`SRT warning on ${file.name} (${encoding}): 0 cues parsed — pushed to log/paste option.`, 'warn');
+        toast(`0 cues found in ${file.name}. Try Paste SRT if formatting is unusual.`, 'warn');
+        return false;
+      }
+      slot.srt = { rawText: text, name: file.name, cues, encoding };
+      addLog(`SRT #${slotNum} ← ${file.name} [${encoding}, ${cues.length} cues]`, 'ok');
+    }
+    await persistSlot(slot);
+    if (isSlotReady(slot)) state.selectedForExport.add(slot.num);
+    return true;
+  }
+
+  function isSlotReady(slot) {
+    return !!(slot && slot.voice && slot.srt && slot.srt.cues && slot.srt.cues.length > 0 && slot.bg);
+  }
+
+  async function handleBulkFiles(fileList, forcedKind = null) {
+    const files = Array.from(fileList || []);
+    if (!files.length) return;
+    let matched = 0;
+    let unmatchedCount = 0;
+    for (const file of files) {
+      let kind = forcedKind || detectFileKind(file);
+      if (kind === 'unknown') {
+        // Peek content for SRT timestamps even if file has no extension!
+        try {
+          const slice = await file.slice(0, 600).arrayBuffer();
+          const txt = new TextDecoder('utf-8').decode(slice);
+          if (txt.includes('-->')) kind = 'srt';
+        } catch (_) {}
+      }
+      const num = extractSlotNumber(file.name);
+      if (kind !== 'unknown' && num !== null && num >= 1 && num <= 200) {
+        const ok = await assignFileToSlot(kind, file, num);
+        if (ok) matched++;
+      } else {
+        state.unmatched.push({ id: `${Date.now()}_${Math.random()}`, file, kind: kind === 'unknown' ? 'srt' : kind });
+        unmatchedCount++;
+        addLog(`Unmatched: ${file.name} (detected type: ${kind}, number: ${num})`, 'warn');
+      }
+    }
+    renderAll();
+    if (matched) toast(`Matched ${matched} file(s) automatically!`, 'ok');
+    if (unmatchedCount) toast(`${unmatchedCount} file(s) placed in Unmatched Tray.`, 'warn');
+  }
+
+  /* =========================================================================
+   * 5. EXACT IMG_0503.mov TWO-PASS KARAOKE CAPTION RENDERER
+   * ========================================================================= */
+  function wrapBalancedLines(ctx, text, maxWidth, forceTwoLines = true) {
+    const words = text.split(/\s+/).filter(Boolean);
+    if (!words.length) return [];
+    const full = words.join(' ');
+    if (words.length <= 2 || (ctx.measureText(full).width <= maxWidth && (!forceTwoLines || words.length <= 4))) {
+      return [words];
+    }
+    // Find balanced 2-line split minimizing max line width
+    let bestIdx = 1;
+    let bestScore = Infinity;
+    for (let i = 1; i < words.length; i++) {
+      const w1 = ctx.measureText(words.slice(0, i).join(' ')).width;
+      const w2 = ctx.measureText(words.slice(i).join(' ')).width;
+      const score = Math.max(w1, w2) + Math.abs(w1 - w2) * 0.25;
+      if (score < bestScore) { bestScore = score; bestIdx = i; }
+    }
+    return [words.slice(0, bestIdx), words.slice(bestIdx)];
+  }
+
+  // Splits long SRT cues into clean readable chunks (~8–10 words max per screen)
+  function expandCuesToDisplayChunks(cues) {
+    const out = [];
+    const MAX_WORDS_PER_SCREEN = 9;
+    for (const c of cues) {
+      const words = c.text.split(/\s+/).filter(Boolean);
+      if (!words.length) continue;
+      if (words.length <= MAX_WORDS_PER_SCREEN || !state.style.forceTwoLines) {
+        out.push({ start: c.start, end: c.end, words });
+      } else {
+        const chunks = [];
+        for (let i = 0; i < words.length; i += MAX_WORDS_PER_SCREEN) {
+          chunks.push(words.slice(i, i + MAX_WORDS_PER_SCREEN));
+        }
+        const totalChars = words.reduce((a, w) => a + Math.max(2, w.length), 0);
+        let cursor = c.start;
+        const dur = Math.max(0.2, c.end - c.start);
+        chunks.forEach((chunk, idx) => {
+          const chChars = chunk.reduce((a, w) => a + Math.max(2, w.length), 0);
+          const chDur = (idx === chunks.length - 1) ? (c.end - cursor) : dur * (chChars / totalChars);
+          out.push({ start: cursor, end: cursor + chDur, words: chunk });
+          cursor += chDur;
+        });
+      }
+    }
+    return out;
+  }
+
+  function findActiveChunkAndWord(chunks, t) {
+    for (const ch of chunks) {
+      if (t >= ch.start && t <= ch.end + 0.01) {
+        const dur = Math.max(0.05, ch.end - ch.start);
+        const weights = ch.words.map(w => Math.max(2, w.replace(/[^\w]/g, '').length + 1));
+        const total = weights.reduce((a, b) => a + b, 0);
+        const rel = Math.max(0, Math.min(dur, t - ch.start));
+        let acc = 0;
+        let activeIdx = ch.words.length - 1;
+        for (let i = 0; i < ch.words.length; i++) {
+          const step = dur * (weights[i] / total);
+          if (rel <= acc + step) { activeIdx = i; break; }
+          acc += step;
+        }
+        return { chunk: ch, activeIdx };
+      }
+    }
+    return null;
+  }
+
+  function hexToRgba(hex, alpha) {
+    const clean = (hex || '#000000').replace('#', '');
+    const r = parseInt(clean.slice(0, 2), 16) || 0;
+    const g = parseInt(clean.slice(2, 4), 16) || 0;
+    const b = parseInt(clean.slice(4, 6), 16) || 0;
+    return `rgba(${r},${g},${b},${alpha})`;
+  }
+
+  function renderCaptionOverlay(ctx, width, height, chunks, currentTime, style = state.style) {
+    const hit = findActiveChunkAndWord(chunks, currentTime);
+    if (!hit) return;
+
+    const stripH = Math.round(height * (style.stripHeightPct / 100));
+    const stripY = height - stripH;
+
+    // Bottom full-width translucent charcoal strip (exact match to IMG_0503.mov)
+    ctx.save();
+    ctx.fillStyle = hexToRgba(style.stripColor, style.stripOpacity);
+    ctx.fillRect(0, stripY, width, stripH);
+
+    const fontStack = style.customFontName
+      ? `"${style.customFontName}", ${style.fontFamily}`
+      : style.fontFamily;
+    let fontSize = Math.round(height * (style.fontSizePct / 100));
+    const maxLineWidth = width * 0.92;
+
+    ctx.font = `900 ${fontSize}px ${fontStack}`;
+    let lines = wrapBalancedLines(ctx, hit.chunk.words.join(' '), maxLineWidth, style.forceTwoLines);
+
+    // Shrink gracefully if any line exceeds safe horizontal bounds
+    let widest = 0;
+    for (const ln of lines) widest = Math.max(widest, ctx.measureText(ln.join(' ')).width);
+    if (widest > maxLineWidth && widest > 0) {
+      fontSize = Math.max(18, Math.floor(fontSize * (maxLineWidth / widest)));
+      ctx.font = `900 ${fontSize}px ${fontStack}`;
+      lines = wrapBalancedLines(ctx, hit.chunk.words.join(' '), maxLineWidth, style.forceTwoLines);
+    }
+
+    const lineHeight = fontSize * style.lineGapRatio;
+    const totalTextH = lines.length * lineHeight;
+    const centerY = stripY + stripH / 2 + height * (style.textOffsetPct / 100);
+    const startY = centerY - totalTextH / 2 + lineHeight / 2;
+
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    ctx.lineJoin = 'round';
+    ctx.miterLimit = 2;
+
+    const strokeW = Math.max(2, fontSize * style.strokeRatio);
+    const spaceW = ctx.measureText(' ').width;
+
+    // Map word positions so Pass 1 (white border) and Pass 2 (colored fills) never collide
+    const drawItems = [];
+    let globalIdx = 0;
+    lines.forEach((wordArr, li) => {
+      const fullStr = wordArr.join(' ');
+      const lineW = ctx.measureText(fullStr).width;
+      let cursorX = (width - lineW) / 2;
+      const y = startY + li * lineHeight;
+      wordArr.forEach((word) => {
+        drawItems.push({ word, x: cursorX, y, isActive: globalIdx === hit.activeIdx });
+        cursorX += ctx.measureText(word).width + spaceW;
+        globalIdx++;
+      });
+    });
+
+    // Pass 1: Thick solid white outer stroke behind all letters
+    ctx.strokeStyle = style.outlineColor;
+    ctx.lineWidth = strokeW;
+    for (const item of drawItems) {
+      ctx.strokeText(item.word, item.x, item.y);
+    }
+
+    // Pass 2: Inner crisp fill (#0D0D0D inactive, #FF1A1A active karaoke word)
+    for (const item of drawItems) {
+      ctx.fillStyle = (style.karaokeEnabled && item.isActive) ? style.activeColor : style.inactiveColor;
+      ctx.fillText(item.word, item.x, item.y);
+    }
+
+    ctx.restore();
+  }
+
+  /* =========================================================================
+   * 6. PROCEDURAL DEMO BACKGROUND RENDERER & AUDIO SYNTH (FOR 3 DEMO VIDEOS)
+   * ========================================================================= */
+  function renderDemoBackground(ctx, w, h, t, theme = 0) {
+    // Theme 0: Sunlit Green Swaying Canopy (reminiscent of IMG_0503.mov!)
+    // Theme 1: Golden Hour Mist Sky
+    // Theme 2: Deep Twilight Forest Rays
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    if (theme === 0) {
+      grad.addColorStop(0, '#c8d9bf');
+      grad.addColorStop(0.45, '#89a86b');
+      grad.addColorStop(1, '#26381c');
+    } else if (theme === 1) {
+      grad.addColorStop(0, '#f3d8a3');
+      grad.addColorStop(0.5, '#b68952');
+      grad.addColorStop(1, '#2b241c');
+    } else {
+      grad.addColorStop(0, '#4f6d8f');
+      grad.addColorStop(0.5, '#25394f');
+      grad.addColorStop(1, '#0e1722');
+    }
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle sunlit shafts
+    ctx.save();
+    const sway = Math.sin(t * 0.9 + theme) * (w * 0.03);
+    const rg = ctx.createRadialGradient(w * 0.5 + sway, h * 0.18, 10, w * 0.5, h * 0.25, w * 0.65);
+    rg.addColorStop(0, theme === 2 ? 'rgba(180,210,255,0.22)' : 'rgba(255,250,210,0.42)');
+    rg.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = rg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Swaying branches & leaves silhouette
+    const leafCol = theme === 0 ? 'rgba(28,48,18,0.68)' : theme === 1 ? 'rgba(42,29,14,0.62)' : 'rgba(10,18,28,0.72)';
+    const leafHi = theme === 0 ? 'rgba(120,165,68,0.45)' : theme === 1 ? 'rgba(218,165,78,0.38)' : 'rgba(72,115,155,0.35)';
+    for (let b = 0; b < 6; b++) {
+      const bx = (w / 5) * b + Math.sin(t * 0.7 + b * 1.4) * (w * 0.025);
+      ctx.strokeStyle = leafCol;
+      ctx.lineWidth = w * 0.008;
+      ctx.beginPath();
+      ctx.moveTo(bx, h * 0.0);
+      ctx.quadraticCurveTo(bx + Math.sin(t * 1.1 + b) * 35, h * 0.35, bx + (b % 2 === 0 ? 90 : -90), h * 0.72);
+      ctx.stroke();
+
+      for (let k = 0; k < 14; k++) {
+        const frac = k / 14;
+        const lx = bx + Math.sin(t * 1.3 + b + k * 0.8) * 48 + Math.cos(k * 2.1 + b) * (w * 0.06);
+        const ly = h * frac * 0.78 + Math.sin(k * 1.7) * 18;
+        ctx.fillStyle = (k % 3 === 0) ? leafHi : leafCol;
+        ctx.beginPath();
+        ctx.ellipse(lx, ly, w * 0.032, w * 0.014, Math.sin(t + k) * 0.5 + b, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  // Draw video frame covering 16:9 canvas (object-fit: cover)
+  function drawVideoCover(ctx, videoEl, targetW, targetH) {
+    const vw = videoEl.videoWidth || 1280;
+    const vh = videoEl.videoHeight || 720;
+    const vr = vw / vh;
+    const tr = targetW / targetH;
+    let sx = 0, sy = 0, sw = vw, sh = vh;
+    if (vr > tr) {
+      sw = vh * tr;
+      sx = (vw - sw) / 2;
+    } else {
+      sh = vw / tr;
+      sy = (vh - sh) / 2;
+    }
+    ctx.drawImage(videoEl, sx, sy, sw, sh, 0, 0, targetW, targetH);
+  }
+
+  function createDemoSrt(idx) {
+    if (idx === 1) {
+      return `1
+00:00:00,000 --> 00:00:02,800
+35 soul healing prayers, from the Psalms,
+
+2
+00:00:02,800 --> 00:00:06,000
+for peace and renewal right now because
+
+3
+00:00:06,000 --> 00:00:09,000
+your heavenly Father refuses to let you`;
+    }
+    if (idx === 2) {
+      return `1
+00:00:00,000 --> 00:00:03,000
+Even when tonight feels quiet and heavy,
+
+2
+00:00:03,000 --> 00:00:06,200
+grace is working softly in your favor
+
+3
+00:00:06,200 --> 00:00:09,000
+rest easy, tomorrow brings new morning light.`;
+    }
+    return `1
+00:00:00,000 --> 00:00:02,900
+Release every worry waiting inside your heart,
+
+2
+00:00:02,900 --> 00:00:06,000
+breathe slow and deep under quiet skies
+
+3
+00:00:06,000 --> 00:00:09,000
+you are guided, protected, and deeply loved.`;
+  }
+
+  async function loadDemoBatch() {
+    const themes = [
+      { name: 'Morning_Canopy_Demo', theme: 0 },
+      { name: 'Golden_Mist_Demo', theme: 1 },
+      { name: 'Twilight_Forest_Demo', theme: 2 }
+    ];
+    for (let i = 0; i < 3; i++) {
+      const slot = getOrCreateSlot(i + 1);
+      const raw = createDemoSrt(i + 1);
+      slot.voice = {
+        blob: null,
+        name: `${i + 1}_${themes[i].name}_voice.demo`,
+        duration: 9.0,
+        url: '',
+        isDemo: true,
+        demoTheme: themes[i].theme
+      };
+      slot.bg = {
+        blob: null,
+        name: `${i + 1}_${themes[i].name}_bg.demo`,
+        duration: 9.0,
+        url: '',
+        isDemo: true,
+        demoTheme: themes[i].theme
+      };
+      slot.srt = {
+        rawText: raw,
+        name: `${i + 1}srt.srt`,
+        cues: parseSrtText(raw),
+        encoding: 'UTF-8'
+      };
+      state.selectedForExport.add(slot.num);
+      await persistSlot(slot);
+    }
+    state.previewSlotNum = 1;
+    renderAll();
+    addLog('Loaded 3 demo videos (#1–#3) with swaying canopy visuals & IMG_0503 karaoke SRTs.', 'ok');
+    toast('3 Demo Videos ready! Preview in Tab 2 or export together in Tab 3.', 'ok');
+  }
+
+  /* =========================================================================
+   * 7. CODEC DETECTION & SHARED AUDIO CONTEXT
+   * ========================================================================= */
+  function detectBestCodec() {
+    if (typeof MediaRecorder === 'undefined') {
+      return { mimeType: '', ext: 'webm', label: 'Unsupported' };
+    }
+    const candidates = [
+      { mimeType: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', ext: 'mp4', label: 'MP4 (H.264/AAC)' },
+      { mimeType: 'video/mp4;codecs=avc1,mp4a.40.2', ext: 'mp4', label: 'MP4 (H.264)' },
+      { mimeType: 'video/mp4', ext: 'mp4', label: 'MP4' },
+      { mimeType: 'video/webm;codecs=vp9,opus', ext: 'webm', label: 'WebM (VP9/Opus)' },
+      { mimeType: 'video/webm;codecs=vp8,opus', ext: 'webm', label: 'WebM (VP8/Opus)' },
+      { mimeType: 'video/webm', ext: 'webm', label: 'WebM' }
+    ];
+    for (const c of candidates) {
+      try {
+        if (MediaRecorder.isTypeSupported(c.mimeType)) return c;
+      } catch (_) {}
+    }
+    return { mimeType: '', ext: 'webm', label: 'Browser Default (WebM)' };
+  }
+
+  let sharedAudioCtx = null;
+  function getSharedAudioContext() {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+    if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume().catch(() => {});
+    return sharedAudioCtx;
+  }
+
+  /* =========================================================================
+   * 8. LIVE PREVIEW ENGINE (TAB 2)
+   * ========================================================================= */
+  const preview = {
+    playing: false,
+    time: 0,
+    duration: 9,
+    rafId: null,
+    lastTs: 0,
+    videoEl: null,
+    audioEl: null,
+    bgmEl: null,
+    chunks: []
+  };
+
+  function setupPreviewMedia() {
+    stopPreview();
+    const slot = state.slots.find(s => s.num === state.previewSlotNum) || state.slots[0];
+    if (!slot) return;
+    preview.duration = (slot.voice && slot.voice.duration) ||
+      (slot.srt && slot.srt.cues.length ? slot.srt.cues[slot.srt.cues.length - 1].end + 0.5 : 9);
+    preview.chunks = slot.srt ? expandCuesToDisplayChunks(slot.srt.cues) : [];
+    preview.time = 0;
+
+    if (slot.bg && slot.bg.url && !slot.bg.isDemo) {
+      const v = document.createElement('video');
+      v.src = slot.bg.url;
+      v.loop = true;
+      v.muted = true;
+      v.playsInline = true;
+      v.preload = 'auto';
+      preview.videoEl = v;
+      v.onloadeddata = () => drawPreviewFrame();
+    } else {
+      preview.videoEl = null;
+    }
+
+    if (slot.voice && slot.voice.url && !slot.voice.isDemo) {
+      const a = document.createElement('audio');
+      a.src = slot.voice.url;
+      a.preload = 'auto';
+      preview.audioEl = a;
+    } else {
+      preview.audioEl = null;
+    }
+
+    if (state.bgm.enabled && state.bgm.url) {
+      const b = document.createElement('audio');
+      b.src = state.bgm.url;
+      b.loop = true;
+      b.volume = state.bgm.volume;
+      preview.bgmEl = b;
+    } else {
+      preview.bgmEl = null;
+    }
+
+    $('previewScrub').max = String(preview.duration.toFixed(2));
+    $('previewScrub').value = '0';
+    drawPreviewFrame();
+    updatePreviewTimeLabel();
+  }
+
+  function drawPreviewFrame() {
+    const canvas = $('previewCanvas');
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    const slot = state.slots.find(s => s.num === state.previewSlotNum) || state.slots[0];
+
+    if (preview.videoEl && preview.videoEl.readyState >= 2) {
+      drawVideoCover(ctx, preview.videoEl, w, h);
+    } else {
+      const theme = (slot && slot.bg && slot.bg.isDemo) ? (slot.bg.demoTheme || 0) : 0;
+      renderDemoBackground(ctx, w, h, preview.time, theme);
+    }
+
+    const activeChunks = preview.chunks.length
+      ? preview.chunks
+      : expandCuesToDisplayChunks(parseSrtText(createDemoSrt(1)));
+    renderCaptionOverlay(ctx, w, h, activeChunks, preview.time, state.style);
+
+    const hit = findActiveChunkAndWord(activeChunks, preview.time);
+    $('previewCueInfo').textContent = hit
+      ? `Slot #${slot ? slot.num : 1} • Active word: "${hit.chunk.words[hit.activeIdx]}" — ${hit.chunk.words.join(' ')}`
+      : `Slot #${slot ? slot.num : 1} • No caption cue at ${fmtTime(preview.time)}`;
+  }
+
+  function updatePreviewTimeLabel() {
+    $('previewTime').textContent = `${fmtTime(preview.time)} / ${fmtTime(preview.duration)}`;
+  }
+
+  function stopPreview() {
+    preview.playing = false;
+    $('btnPreviewPlay').textContent = '▶ Play';
+    if (preview.rafId) { cancelAnimationFrame(preview.rafId); preview.rafId = null; }
+    if (preview.videoEl) { try { preview.videoEl.pause(); } catch (_) {} }
+    if (preview.audioEl) { try { preview.audioEl.pause(); } catch (_) {} }
+    if (preview.bgmEl) { try { preview.bgmEl.pause(); } catch (_) {} }
+  }
+
+  function togglePreviewPlay() {
+    if (preview.playing) {
+      stopPreview();
+      return;
+    }
+    preview.playing = true;
+    preview.lastTs = performance.now();
+    $('btnPreviewPlay').textContent = '⏸ Pause';
+
+    if (preview.videoEl) {
+      preview.videoEl.currentTime = preview.videoEl.duration ? (preview.time % preview.videoEl.duration) : 0;
+      preview.videoEl.play().catch(() => {});
+    }
+    if (preview.audioEl) {
+      preview.audioEl.currentTime = preview.time;
+      preview.audioEl.play().catch(() => {});
+    }
+    if (preview.bgmEl) {
+      preview.bgmEl.currentTime = preview.bgmEl.duration ? (preview.time % preview.bgmEl.duration) : 0;
+      preview.bgmEl.volume = state.bgm.volume;
+      preview.bgmEl.play().catch(() => {});
+    }
+
+    const tick = (now) => {
+      if (!preview.playing) return;
+      if (preview.audioEl && !preview.audioEl.paused) {
+        preview.time = preview.audioEl.currentTime;
+      } else {
+        preview.time += (now - preview.lastTs) / 1000;
+      }
+      preview.lastTs = now;
+      if (preview.time >= preview.duration) {
+        preview.time = 0;
+        if (preview.audioEl) preview.audioEl.currentTime = 0;
+        if (preview.bgmEl) preview.bgmEl.currentTime = 0;
+      }
+      $('previewScrub').value = String(preview.time.toFixed(2));
+      drawPreviewFrame();
+      updatePreviewTimeLabel();
+      preview.rafId = requestAnimationFrame(tick);
+    };
+    preview.rafId = requestAnimationFrame(tick);
+  }
+
+  /* =========================================================================
+   * 9. TRUE PARALLEL BATCH EXPORT ENGINE (SHARED SCHEDULER + INCREMENTAL CRC32)
+   * ========================================================================= */
+  let schedulerRaf = null;
+  let schedulerInterval = null;
+  let folderDirHandle = null;
+
+  async function requestWakeLock() {
+    try {
+      if ('wakeLock' in navigator) {
+        state.wakeLock = await navigator.wakeLock.request('screen');
+        $('wakeLockPill').textContent = 'Wake Lock: Active';
+        $('wakeLockPill').className = 'pill green';
+        state.wakeLock.addEventListener('release', () => {
+          $('wakeLockPill').textContent = 'Wake Lock: Off';
+          $('wakeLockPill').className = 'pill blue';
+        });
+      }
+    } catch (_) {}
+  }
+
+  function releaseWakeLock() {
+    try { if (state.wakeLock) { state.wakeLock.release(); state.wakeLock = null; } } catch (_) {}
+  }
+
+  function buildExportFilename(slot) {
+    const tpl = ($('expFilenameTpl').value || 'video_{num}_{name}').trim();
+    const cleanName = sanitizeFilename(slot.voice ? slot.voice.name : `slot${slot.num}`);
+    const base = tpl
+      .replace(/\{num\}/g, pad2(slot.num))
+      .replace(/\{n\}/g, String(slot.num))
+      .replace(/\{name\}/g, cleanName);
+    return `${base}.${state.detectedCodec.ext}`;
+  }
+
+  function startCentralScheduler() {
+    if (schedulerRaf || schedulerInterval) return;
+    const renderAllRunningLanes = () => {
+      if (!state.exportRunning) return;
+      if (state.exportPaused) return;
+      const now = performance.now();
+      for (const lane of state.activeLanes.values()) {
+        if (lane.status !== 'running') continue;
+        renderLaneFrame(lane, now);
+      }
+    };
+    const rafLoop = () => {
+      renderAllRunningLanes();
+      if (state.exportRunning) schedulerRaf = requestAnimationFrame(rafLoop);
+    };
+    schedulerRaf = requestAnimationFrame(rafLoop);
+    // Fallback heartbeat for throttled tabs
+    schedulerInterval = setInterval(renderAllRunningLanes, 60);
+  }
+
+  function stopCentralScheduler() {
+    if (schedulerRaf) { cancelAnimationFrame(schedulerRaf); schedulerRaf = null; }
+    if (schedulerInterval) { clearInterval(schedulerInterval); schedulerInterval = null; }
+  }
+
+  function renderLaneFrame(lane, now) {
+    const elapsed = (now - lane.startPerf - lane.pausedTotalMs) / 1000;
+    const t = Math.min(lane.duration, Math.max(0, elapsed));
+    lane.currentTime = t;
+
+    const ctx = lane.canvas.getContext('2d');
+    const w = lane.width, h = lane.height;
+
+    if (lane.videoEl && lane.videoEl.readyState >= 2) {
+      drawVideoCover(ctx, lane.videoEl, w, h);
+    } else {
+      renderDemoBackground(ctx, w, h, t, lane.demoTheme || 0);
+    }
+    renderCaptionOverlay(ctx, w, h, lane.chunks, t, state.style);
+
+    // Mirror tiny thumbnail canvas (throttled ~10fps to keep RAM low)
+    if (lane.thumbCanvas && now - lane.lastThumbTs > 100) {
+      lane.lastThumbTs = now;
+      const tctx = lane.thumbCanvas.getContext('2d');
+      tctx.drawImage(lane.canvas, 0, 0, lane.thumbCanvas.width, lane.thumbCanvas.height);
+    }
+
+    // Update UI progress bar (throttled ~8fps)
+    if (now - lane.lastUiTs > 120) {
+      lane.lastUiTs = now;
+      const pct = Math.min(100, Math.round((t / lane.duration) * 100));
+      if (lane.uiProg) lane.uiProg.style.width = `${pct}%`;
+      if (lane.uiMetaLeft) lane.uiMetaLeft.textContent = `${fmtTime(t)} / ${fmtTime(lane.duration)}`;
+      if (lane.uiMetaRight) lane.uiMetaRight.textContent = `${pct}%`;
+      updateOverallProgress();
+    }
+
+    if (t >= lane.duration && !lane.stopping) {
+      lane.stopping = true;
+      finishLane(lane);
+    }
+  }
+
+  function updateOverallProgress() {
+    const all = Array.from(state.activeLanes.values());
+    if (!all.length) return;
+    let sum = 0, doneCount = 0, failCount = 0;
+    for (const l of all) {
+      if (l.status === 'done') { sum += 1; doneCount++; }
+      else if (l.status === 'failed' || l.status === 'skipped') { sum += 1; failCount++; }
+      else if (l.duration > 0) sum += Math.min(1, l.currentTime / l.duration);
+    }
+    const pct = Math.round((sum / all.length) * 100);
+    $('overallProgFill').style.width = `${pct}%`;
+    $('overallProgressText').textContent =
+      `Running ${all.filter(l => l.status === 'running').length} parallel lane(s) • ${doneCount}/${all.length} done${failCount ? ` • ${failCount} failed/skipped` : ''} (${pct}%)`;
+  }
+
+  function createLaneCardDOM(lane) {
+    const card = document.createElement('div');
+    card.className = 'lane-card';
+    card.innerHTML = `
+      <div class="lane-thumb">
+        <canvas width="240" height="135"></canvas>
+        <div class="lane-badge">#${pad2(lane.slot.num)} • Queued</div>
+      </div>
+      <div class="lane-body">
+        <div class="lane-title">
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(lane.filename)}</span>
+          <button type="button" class="btn btn-xs btn-ghost lane-skip-btn" style="min-height:26px;padding:0 7px;">Skip</button>
+        </div>
+        <div class="prog-track"><div class="prog-fill"></div></div>
+        <div class="lane-meta"><span>0:00 / ${fmtTime(lane.duration)}</span><span>0%</span></div>
+      </div>
+    `;
+    lane.uiCard = card;
+    lane.thumbCanvas = card.querySelector('canvas');
+    lane.uiBadge = card.querySelector('.lane-badge');
+    lane.uiProg = card.querySelector('.prog-fill');
+    const spans = card.querySelectorAll('.lane-meta span');
+    lane.uiMetaLeft = spans[0];
+    lane.uiMetaRight = spans[1];
+    card.querySelector('.lane-skip-btn').onclick = () => {
+      if (lane.status === 'running' || lane.status === 'queued') {
+        lane.status = 'skipped';
+        lane.stopping = true;
+        cleanupLaneResources(lane);
+        setLaneVisualStatus(lane, 'skipped', 'Skipped');
+        updateOverallProgress();
+        if (lane.resolveDone) lane.resolveDone();
+      }
+    };
+    return card;
+  }
+
+  function setLaneVisualStatus(lane, cls, badgeText) {
+    if (lane.uiCard) lane.uiCard.className = `lane-card ${cls}`;
+    if (lane.uiBadge) lane.uiBadge.textContent = `#${pad2(lane.slot.num)} • ${badgeText}`;
+  }
+
+  function cleanupLaneResources(lane) {
+    try { if (lane.recorder && lane.recorder.state !== 'inactive') lane.recorder.stop(); } catch (_) {}
+    try { if (lane.videoEl) { lane.videoEl.pause(); lane.videoEl.src = ''; } } catch (_) {}
+    try { if (lane.voiceEl) { lane.voiceEl.pause(); lane.voiceEl.src = ''; } } catch (_) {}
+    try { if (lane.bgmEl) { lane.bgmEl.pause(); lane.bgmEl.src = ''; } } catch (_) {}
+    try { if (lane.oscNodes) lane.oscNodes.forEach(n => { try { n.stop(); } catch (_) {} }); } catch (_) {}
+    try { if (lane.voiceSrcNode) lane.voiceSrcNode.disconnect(); } catch (_) {}
+    try { if (lane.bgmSrcNode) lane.bgmSrcNode.disconnect(); } catch (_) {}
+    try { if (lane.stream) lane.stream.getTracks().forEach(tr => tr.stop()); } catch (_) {}
+  }
+
+  function finishLane(lane) {
+    try { if (lane.voiceEl) lane.voiceEl.pause(); } catch (_) {}
+    try { if (lane.bgmEl) lane.bgmEl.pause(); } catch (_) {}
+    try { if (lane.videoEl) lane.videoEl.pause(); } catch (_) {}
+    try { if (lane.oscNodes) lane.oscNodes.forEach(n => { try { n.stop(); } catch (_) {} }); } catch (_) {}
+    try {
+      if (lane.recorder && lane.recorder.state !== 'inactive') {
+        lane.recorder.stop();
+      } else if (lane.resolveDone) {
+        lane.resolveDone();
+      }
+    } catch (err) {
+      lane.status = 'failed';
+      setLaneVisualStatus(lane, 'failed', 'Stop Error');
+      addLog(`Lane #${lane.slot.num} stop error: ${err.message}`, 'err');
+      if (lane.resolveDone) lane.resolveDone();
+    }
+  }
+
+  function runSingleLane(lane, audioCtx, deliveryMode) {
+    return new Promise((resolve) => {
+      lane.resolveDone = resolve;
+      if (state.exportCancelRequested || lane.status === 'skipped') {
+        lane.status = 'skipped';
+        setLaneVisualStatus(lane, '', 'Cancelled');
+        resolve();
+        return;
+      }
+
+      try {
+        lane.status = 'running';
+        setLaneVisualStatus(lane, 'running', 'Rendering');
+        const canvas = document.createElement('canvas');
+        canvas.width = lane.width;
+        canvas.height = lane.height;
+        lane.canvas = canvas;
+
+        // Draw initial frame before captureStream
+        const initCtx = canvas.getContext('2d');
+        renderDemoBackground(initCtx, lane.width, lane.height, 0, lane.demoTheme || 0);
+
+        const canvasStream = canvas.captureStream(lane.fps);
+        const dest = audioCtx ? audioCtx.createMediaStreamDestination() : null;
+
+        // Voice source (real audio file OR soft demo Web Audio synth chord)
+        if (audioCtx && dest) {
+          if (lane.slot.voice && lane.slot.voice.url && !lane.slot.voice.isDemo) {
+            const voiceEl = document.createElement('audio');
+            voiceEl.src = lane.slot.voice.url;
+            voiceEl.crossOrigin = 'anonymous';
+            voiceEl.playsInline = true;
+            lane.voiceEl = voiceEl;
+            const srcNode = audioCtx.createMediaElementSource(voiceEl);
+            lane.voiceSrcNode = srcNode;
+            srcNode.connect(dest);
+            voiceEl.play().catch(err => addLog(`Lane #${lane.slot.num} voice play note: ${err.message}`, 'warn'));
+          } else {
+            // Soft calming ambient pad chord for demo preview videos so exports have real audio
+            const freqs = [220, 261.63, 329.63].map(f => f * (1 + (lane.demoTheme || 0) * 0.08));
+            const masterGain = audioCtx.createGain();
+            masterGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+            masterGain.gain.linearRampToValueAtTime(0.07, audioCtx.currentTime + 0.8);
+            masterGain.gain.setValueAtTime(0.07, Math.max(audioCtx.currentTime + 0.9, audioCtx.currentTime + lane.duration - 1.2));
+            masterGain.gain.linearRampToValueAtTime(0.0001, audioCtx.currentTime + lane.duration);
+            masterGain.connect(dest);
+            lane.oscNodes = freqs.map((f, idx) => {
+              const osc = audioCtx.createOscillator();
+              osc.type = idx === 0 ? 'sine' : 'triangle';
+              osc.frequency.value = f;
+              const g = audioCtx.createGain();
+              g.gain.value = 0.25;
+              osc.connect(g);
+              g.connect(masterGain);
+              osc.start();
+              return osc;
+            });
+          }
+
+          // Common soft BGM with fade-in/out
+          if (state.bgm.enabled && state.bgm.url) {
+            const bgmEl = document.createElement('audio');
+            bgmEl.src = state.bgm.url;
+            bgmEl.loop = true;
+            bgmEl.playsInline = true;
+            lane.bgmEl = bgmEl;
+            const bSrc = audioCtx.createMediaElementSource(bgmEl);
+            lane.bgmSrcNode = bSrc;
+            const bGain = audioCtx.createGain();
+            const vTarget = Math.max(0.0001, state.bgm.volume);
+            const fade = Math.min(state.bgm.fadeSec, lane.duration / 3);
+            bGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+            bGain.gain.linearRampToValueAtTime(vTarget, audioCtx.currentTime + Math.max(0.05, fade));
+            bGain.gain.setValueAtTime(vTarget, Math.max(audioCtx.currentTime + fade, audioCtx.currentTime + lane.duration - fade));
+            bGain.gain.linearRampToValueAtTime(0.0001, audioCtx.currentTime + lane.duration);
+            bSrc.connect(bGain);
+            bGain.connect(dest);
+            bgmEl.play().catch(() => {});
+          }
+        }
+
+        // Background video element (independent per lane)
+        if (lane.slot.bg && lane.slot.bg.url && !lane.slot.bg.isDemo) {
+          const vid = document.createElement('video');
+          vid.src = lane.slot.bg.url;
+          vid.loop = true;
+          vid.muted = true;
+          vid.playsInline = true;
+          vid.preload = 'auto';
+          lane.videoEl = vid;
+          vid.play().catch(() => {});
+        }
+
+        // Combine video + audio tracks
+        const tracks = [...canvasStream.getVideoTracks()];
+        if (dest) tracks.push(...dest.stream.getAudioTracks());
+        const combinedStream = new MediaStream(tracks);
+        lane.stream = combinedStream;
+
+        const recOpts = { videoBitsPerSecond: lane.bitrate };
+        if (state.detectedCodec.mimeType) recOpts.mimeType = state.detectedCodec.mimeType;
+
+        let recorder;
+        try {
+          recorder = new MediaRecorder(combinedStream, recOpts);
+        } catch (e) {
+          recorder = new MediaRecorder(combinedStream);
+        }
+        lane.recorder = recorder;
+
+        // Incremental CRC32 tracking during recording (avoids huge re-read when ZIPping!)
+        const recordedParts = [];
+        let runningCrc = 0;
+        let crcQueue = Promise.resolve();
+
+        recorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) {
+            recordedParts.push(ev.data);
+            const chunkBlob = ev.data;
+            crcQueue = crcQueue.then(async () => {
+              const buf = await chunkBlob.arrayBuffer();
+              runningCrc = crc32Update(runningCrc, new Uint8Array(buf));
+            }).catch(() => {});
+          }
+        };
+
+        recorder.onerror = (ev) => {
+          lane.status = 'failed';
+          const reason = (ev.error && ev.error.message) || 'Hardware encoder limit / error';
+          setLaneVisualStatus(lane, 'failed', 'Failed (Retryable)');
+          addLog(`Lane #${lane.slot.num} failed: ${reason}`, 'err');
+          cleanupLaneResources(lane);
+          $('btnRetryFailed').classList.remove('hidden');
+          resolve();
+        };
+
+        recorder.onstop = async () => {
+          await crcQueue;
+          cleanupLaneResources(lane);
+          if (lane.status === 'skipped' || lane.status === 'failed' || state.exportCancelRequested) {
+            resolve();
+            return;
+          }
+          const mime = recorder.mimeType || state.detectedCodec.mimeType || 'video/webm';
+          const finalBlob = new Blob(recordedParts, { type: mime });
+          if (finalBlob.size === 0) {
+            lane.status = 'failed';
+            setLaneVisualStatus(lane, 'failed', 'Empty Output');
+            addLog(`Lane #${lane.slot.num} produced empty file.`, 'err');
+            $('btnRetryFailed').classList.remove('hidden');
+            resolve();
+            return;
+          }
+
+          const ext = mime.includes('mp4') ? 'mp4' : 'webm';
+          const fname = lane.filename.replace(/\.(mp4|webm)$/i, `.${ext}`);
+          const expObj = {
+            id: `exp_${lane.slot.num}_${Date.now()}`,
+            slotNum: lane.slot.num,
+            filename: fname,
+            mimeType: mime,
+            ext,
+            size: finalBlob.size,
+            duration: lane.duration,
+            width: lane.width,
+            height: lane.height,
+            blob: finalBlob,
+            crc32: runningCrc >>> 0,
+            downloaded: false,
+            createdAt: Date.now()
+          };
+
+          // Save IMMEDIATELY to IndexedDB BEFORE user touches Download!
+          if (deliveryMode === 'folder' && folderDirHandle) {
+            try {
+              const fh = await folderDirHandle.getFileHandle(fname, { create: true });
+              const writable = await fh.createWritable();
+              await writable.write(finalBlob);
+              await writable.close();
+              expObj.downloaded = true;
+              addLog(`Saved #${lane.slot.num} directly to folder: ${fname}`, 'ok');
+            } catch (err) {
+              addLog(`Folder write fallback to tray for #${lane.slot.num}: ${err.message}`, 'warn');
+              await persistExport(expObj);
+            }
+          } else if (deliveryMode === 'autodownload') {
+            triggerSafeDownload(finalBlob, fname);
+            expObj.downloaded = true;
+            addLog(`Auto-downloaded #${lane.slot.num} (${fmtBytes(finalBlob.size)}) — RAM freed.`, 'ok');
+            // Store lightweight record without bloating IndexedDB when user opted for auto-download + free RAM
+            expObj.blob = null;
+          } else {
+            await persistExport(expObj);
+          }
+
+          state.exports.push(expObj);
+          lane.status = 'done';
+          if (lane.uiProg) lane.uiProg.style.width = '100%';
+          if (lane.uiMetaRight) lane.uiMetaRight.textContent = '100%';
+          setLaneVisualStatus(lane, 'done', `Done • ${fmtBytes(finalBlob.size)}`);
+          renderDownloadsTray();
+          updateOverallProgress();
+          resolve();
+        };
+
+        lane.startPerf = performance.now();
+        lane.pausedTotalMs = 0;
+        lane.lastThumbTs = 0;
+        lane.lastUiTs = 0;
+        // 1000ms timeslice enables incremental CRC32 while encoding
+        recorder.start(1000);
+        addLog(`Started parallel lane #${lane.slot.num}: ${lane.filename} (${lane.width}x${lane.height})`, 'info');
+      } catch (err) {
+        lane.status = 'failed';
+        setLaneVisualStatus(lane, 'failed', 'Failed (Retryable)');
+        addLog(`Lane #${lane.slot.num} init error: ${err.message}`, 'err');
+        cleanupLaneResources(lane);
+        $('btnRetryFailed').classList.remove('hidden');
+        resolve();
+      }
+    });
+  }
+
+  async function startBatchExport(specificSlotNums = null) {
+    if (state.exportRunning) return;
+    stopPreview();
+
+    const slotNums = specificSlotNums || Array.from(state.selectedForExport).sort((a, b) => a - b);
+    const readySlots = slotNums
+      .map(n => state.slots.find(s => s.num === n))
+      .filter(s => s && s.voice && s.srt && s.srt.cues && s.srt.cues.length > 0);
+
+    if (!readySlots.length) {
+      toast('Select at least 1 slot with Voice + SRT first!', 'warn');
+      return;
+    }
+
+    const deliveryMode = $('expDelivery').value;
+    if (deliveryMode === 'folder') {
+      if (!window.showDirectoryPicker) {
+        toast('Folder save requires Desktop Chrome/Edge. Switching to Downloads Tray.', 'warn');
+        $('expDelivery').value = 'tray';
+      } else {
+        try {
+          folderDirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+        } catch (_) {
+          toast('Folder selection cancelled.', 'warn');
+          return;
+        }
+      }
+    }
+
+    const audioCtx = getSharedAudioContext();
+    const [width, height] = $('expResolution').value.split('x').map(Number);
+    const fps = Number($('expFps').value) || 30;
+    const bitrate = Number($('expBitrate').value) || 4000000;
+    const rawConc = Number($('expConcurrency').value);
+    const concurrency = rawConc === 0 ? readySlots.length : Math.max(1, rawConc);
+
+    state.exportRunning = true;
+    state.exportPaused = false;
+    state.exportCancelRequested = false;
+    state.activeLanes.clear();
+
+    $('lanesCard').classList.remove('hidden');
+    $('lanesGrid').innerHTML = '';
+    $('btnStartExport').disabled = true;
+    $('btnPauseExport').classList.remove('hidden');
+    $('btnCancelExport').classList.remove('hidden');
+    $('btnRetryFailed').classList.add('hidden');
+    $('exportEngineStatus').textContent = `Running (${concurrency} lanes)`;
+    $('exportEngineStatus').className = 'pill blue';
+
+    await requestWakeLock();
+    startCentralScheduler();
+
+    const lanes = readySlots.map(slot => {
+      const dur = slot.voice.duration || (slot.srt.cues[slot.srt.cues.length - 1].end + 0.5) || 9;
+      const lane = {
+        slot,
+        filename: buildExportFilename(slot),
+        duration: Math.max(1, dur),
+        width,
+        height,
+        fps,
+        bitrate,
+        demoTheme: (slot.bg && slot.bg.isDemo) ? (slot.bg.demoTheme || 0) : 0,
+        chunks: expandCuesToDisplayChunks(slot.srt.cues),
+        status: 'queued',
+        currentTime: 0,
+        stopping: false,
+        startPerf: 0,
+        pausedTotalMs: 0,
+        pauseStartedAt: 0
+      };
+      state.activeLanes.set(slot.num, lane);
+      $('lanesGrid').appendChild(createLaneCardDOM(lane));
+      return lane;
+    });
+
+    // True parallel batch pool — concurrency === readySlots.length kicks off ALL AT ONCE via Promise.all
+    let nextIdx = 0;
+    const workerCount = Math.min(concurrency, lanes.length);
+    const workers = Array.from({ length: workerCount }, async () => {
+      while (!state.exportCancelRequested) {
+        const myIdx = nextIdx++;
+        if (myIdx >= lanes.length) break;
+        await runSingleLane(lanes[myIdx], audioCtx, $('expDelivery').value);
+      }
+    });
+
+    const t0 = performance.now();
+    await Promise.all(workers);
+    const elapsedSec = ((performance.now() - t0) / 1000).toFixed(1);
+
+    stopCentralScheduler();
+    releaseWakeLock();
+    state.exportRunning = false;
+    $('btnStartExport').disabled = false;
+    $('btnPauseExport').classList.add('hidden');
+    $('btnCancelExport').classList.add('hidden');
+
+    const okCount = lanes.filter(l => l.status === 'done').length;
+    const failCount = lanes.filter(l => l.status === 'failed').length;
+    $('exportEngineStatus').textContent = failCount ? `Done (${failCount} failed)` : `Done (${okCount}/${lanes.length})`;
+    $('exportEngineStatus').className = failCount ? 'pill gold' : 'pill green';
+    $('overallProgressText').textContent = `Finished ${okCount}/${lanes.length} video(s) together in ${elapsedSec}s!`;
+
+    if (okCount > 0) {
+      toast(`Finished ${okCount} video(s) in ${elapsedSec}s! Auto-saved safely.`, 'ok');
+    } else if (failCount > 0) {
+      toast(`${failCount} lane(s) failed — try fewer parallel lanes (e.g. 2–3) or Retry Failed.`, 'err');
+    }
+    renderDownloadsTray();
+  }
+
+  /* =========================================================================
+   * 10. DOWNLOADS TRAY, STREAMING ZIP, & WEB SHARE API LEVEL 2
+   * ========================================================================= */
+  function renderDownloadsTray() {
+    const grid = $('downloadsGrid');
+    const items = state.exports;
+    $('tabExportCount').textContent = String(items.length);
+    $('dlCount').textContent = String(items.length);
+
+    let totalBytes = 0;
+    let remainingCount = 0;
+    let downloadableCount = 0;
+    for (const ex of items) {
+      totalBytes += ex.size || 0;
+      if (ex.blob) downloadableCount++;
+      if (ex.blob && !ex.downloaded) remainingCount++;
+    }
+    $('dlTotalSize').textContent = fmtBytes(totalBytes);
+
+    // Memory Guard Banner (> 350 MB)
+    if (totalBytes > MEM_GUARD_BYTES) {
+      $('memGuardBanner').classList.remove('hidden');
+      $('memGuardSize').textContent = fmtBytes(totalBytes);
+    } else {
+      $('memGuardBanner').classList.add('hidden');
+    }
+
+    $('btnDownloadZip').disabled = downloadableCount === 0;
+    $('btnDownloadAllSafe').disabled = downloadableCount === 0;
+    $('btnDownloadRemaining').disabled = remainingCount === 0;
+    $('btnClearExports').disabled = items.length === 0;
+
+    if (!items.length) {
+      grid.innerHTML = '<div class="card-sub" style="padding:12px;">No exported videos yet. Load files (or click “Load 3 Demo Videos”) and press <strong>Export Selected Together</strong>.</div>';
+      return;
+    }
+
+    grid.innerHTML = '';
+    items.forEach((ex) => {
+      const card = document.createElement('div');
+      card.className = `dl-card ${ex.downloaded ? 'downloaded' : ''}`;
+      card.innerHTML = `
+        <div class="dl-name">${escHtml(ex.filename)}</div>
+        <div class="dl-meta">
+          <span class="pill ${ex.blob ? 'green' : 'gold'}">${ex.blob ? fmtBytes(ex.size) : 'Auto-Downloaded (RAM Freed)'}</span>
+          <span class="pill">${ex.width}×${ex.height}</span>
+          <span class="pill">${fmtTime(ex.duration)}</span>
+          ${ex.downloaded ? '<span class="pill green">Saved ✓</span>' : ''}
+        </div>
+        <div class="dl-actions">
+          <button type="button" class="btn btn-xs btn-blue act-share" ${!ex.blob ? 'disabled' : ''}>↗ Share / Save</button>
+          <button type="button" class="btn btn-xs btn-green act-dl" ${!ex.blob ? 'disabled' : ''}>↓ Download</button>
+          <button type="button" class="btn btn-xs act-prev" ${!ex.blob ? 'disabled' : ''}>▶ Preview</button>
+          <button type="button" class="btn btn-xs btn-ghost act-del">🗑 Delete</button>
+        </div>
+      `;
+
+      card.querySelector('.act-share').onclick = async () => {
+        if (!ex.blob) return;
+        try {
+          const fileObj = new File([ex.blob], ex.filename, { type: ex.mimeType || 'video/mp4' });
+          if (navigator.canShare && navigator.canShare({ files: [fileObj] })) {
+            await navigator.share({ files: [fileObj], title: ex.filename });
+            ex.downloaded = true;
+            await persistExport(ex);
+            renderDownloadsTray();
+            toast('Shared / Saved!', 'ok');
+            return;
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+        // Fallback to standard safe download
+        triggerSafeDownload(ex.blob, ex.filename);
+        ex.downloaded = true;
+        await persistExport(ex);
+        renderDownloadsTray();
+        toast(`Downloading ${ex.filename}...`, 'ok');
+      };
+
+      card.querySelector('.act-dl').onclick = async () => {
+        if (!ex.blob) return;
+        triggerSafeDownload(ex.blob, ex.filename);
+        ex.downloaded = true;
+        await persistExport(ex);
+        renderDownloadsTray();
+        toast(`Downloading ${ex.filename}...`, 'ok');
+      };
+
+      card.querySelector('.act-prev').onclick = () => {
+        if (!ex.blob) return;
+        const vidEl = $('videoModalEl');
+        vidEl.src = createSafeUrl(ex.blob, URL_LIFETIME_MS);
+        $('videoModalTitle').textContent = ex.filename;
+        $('videoModalMeta').textContent = `${ex.width}×${ex.height} • ${fmtTime(ex.duration)} • ${fmtBytes(ex.size)} • ${ex.mimeType}`;
+        $('videoModal').classList.add('open');
+        vidEl.play().catch(() => {});
+      };
+
+      card.querySelector('.act-del').onclick = async () => {
+        state.exports = state.exports.filter(x => x.id !== ex.id);
+        await dbDelete('exports', ex.id);
+        renderDownloadsTray();
+      };
+
+      grid.appendChild(card);
+    });
+  }
+
+  async function downloadBatchAsZip() {
+    const valid = state.exports.filter(ex => ex.blob);
+    if (!valid.length) return;
+    $('btnDownloadZip').disabled = true;
+    const orig = $('btnDownloadZip').textContent;
+    $('btnDownloadZip').textContent = '⏳ Packaging ZIP...';
+    try {
+      const zipBlob = await buildStoreZipBlob(valid.map(ex => ({
+        name: ex.filename,
+        blob: ex.blob,
+        crc32: ex.crc32
+      })));
+      const dateStr = new Date().toISOString().slice(0, 10);
+      triggerSafeDownload(zipBlob, `Batch_Caption_Videos_${dateStr}.zip`);
+      for (const ex of valid) {
+        ex.downloaded = true;
+        await persistExport(ex);
+      }
+      renderDownloadsTray();
+      toast(`ZIP ready (${fmtBytes(zipBlob.size)}) — downloading!`, 'ok');
+    } catch (err) {
+      addLog(`ZIP build error: ${err.message}`, 'err');
+      toast('ZIP failed — try “Download All Safe (1.5s)” or Share per card.', 'err');
+    } finally {
+      $('btnDownloadZip').textContent = orig;
+      renderDownloadsTray();
+    }
+  }
+
+  async function downloadListStaggered(list) {
+    if (!list.length) return;
+    toast(`Starting ${list.length} safe downloads (1.5s gap)...`, 'info');
+    for (let i = 0; i < list.length; i++) {
+      const ex = list[i];
+      if (!ex.blob) continue;
+      triggerSafeDownload(ex.blob, ex.filename);
+      ex.downloaded = true;
+      await persistExport(ex);
+      renderDownloadsTray();
+      if (i < list.length - 1) await new Promise(r => setTimeout(r, 1500));
+    }
+    toast('All downloads triggered safely!', 'ok');
+  }
+
+  /* =========================================================================
+   * 11. TURBO PARALLEL EXPORT GENERATOR (.ASS / .SH / .PS1 / .IPYNB)
+   * ========================================================================= */
+  function hexToAssColor(hex, alphaFloat = 1) {
+    const clean = (hex || '#000000').replace('#', '');
+    const r = clean.slice(0, 2).toUpperCase().padStart(2, '0');
+    const g = clean.slice(2, 4).toUpperCase().padStart(2, '0');
+    const b = clean.slice(4, 6).toUpperCase().padStart(2, '0');
+    const a = Math.round((1 - Math.max(0, Math.min(1, alphaFloat))) * 255).toString(16).toUpperCase().padStart(2, '0');
+    return `&H${a}${b}${g}${r}&`;
+  }
+
+  function fmtAssTime(sec) {
+    sec = Math.max(0, sec);
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = Math.floor(sec % 60);
+    const cs = Math.floor((sec - Math.floor(sec)) * 100);
+    return `${h}:${pad2(m)}:${pad2(s)}.${pad2(cs)}`;
+  }
+
+  function generateAssForSlot(slot, width = 1920, height = 1080) {
+    const st = state.style;
+    const stripH = Math.round(height * (st.stripHeightPct / 100));
+    const stripY = height - stripH;
+    const fontSize = Math.round(height * (st.fontSizePct / 100));
+    const outlinePx = Math.max(2, Math.round(fontSize * st.strokeRatio * 0.65));
+
+    const inactiveAss = hexToAssColor(st.inactiveColor, 1);
+    const activeAss = hexToAssColor(st.activeColor, 1);
+    const outlineAss = hexToAssColor(st.outlineColor, 1);
+    const stripAss = hexToAssColor(st.stripColor, 1);
+    const stripAlphaHex = Math.round((1 - st.stripOpacity) * 255).toString(16).toUpperCase().padStart(2, '0');
+    const marginV = Math.round((stripH - fontSize * 1.9) / 2);
+
+    const header = `[Script Info]
+Title: Batch Caption Studio - Slot ${slot.num}
+ScriptType: v4.00+
+PlayResX: ${width}
+PlayResY: ${height}
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Karaoke,Roboto Black,${fontSize},${inactiveAss},${activeAss},${outlineAss},&H00000000&,-1,0,0,0,100,100,0,0,1,${outlinePx},0,2,60,60,${Math.max(10, marginV)},1
+Style: Strip,Arial,10,${stripAss},${stripAss},&H00000000&,&H00000000&,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+`;
+
+    const cues = (slot.srt && slot.srt.cues && slot.srt.cues.length)
+      ? slot.srt.cues
+      : parseSrtText(createDemoSrt(1));
+    const chunks = expandCuesToDisplayChunks(cues);
+    const lines = [];
+
+    for (const ch of chunks) {
+      // Layer 0: full-width bottom translucent strip vector rectangle
+      lines.push(`Dialogue: 0,${fmtAssTime(ch.start)},${fmtAssTime(ch.end)},Strip,,0,0,0,,{\\an7\\pos(0,${stripY})\\p1\\1c${stripAss.slice(0, 2)}${stripAss.slice(4)}\\1a&H${stripAlphaHex}&\\bord0\\shad0}m 0 0 l ${width} 0 ${width} ${stripH} 0 ${stripH}{\\p0}`);
+
+      // Compute balanced 2-line split using word character count
+      const words = ch.words;
+      let splitIdx = words.length;
+      if (words.length > 3 && st.forceTwoLines) {
+        const half = words.join(' ').length / 2;
+        let acc = 0, bestDiff = Infinity;
+        for (let i = 1; i < words.length; i++) {
+          acc += words[i - 1].length + 1;
+          const diff = Math.abs(half - acc);
+          if (diff < bestDiff) { bestDiff = diff; splitIdx = i; }
+        }
+      }
+
+      const dur = Math.max(0.05, ch.end - ch.start);
+      const weights = words.map(w => Math.max(2, w.replace(/[^\w]/g, '').length + 1));
+      const totalW = weights.reduce((a, b) => a + b, 0);
+      let cursor = ch.start;
+
+      for (let activeIdx = 0; activeIdx < words.length; activeIdx++) {
+        const step = dur * (weights[activeIdx] / totalW);
+        const wEnd = (activeIdx === words.length - 1) ? ch.end : cursor + step;
+        const textParts = words.map((w, idx) => {
+          const safeW = w.replace(/[{}]/g, '');
+          const styled = (st.karaokeEnabled && idx === activeIdx)
+            ? `{\\1c${activeAss}}${safeW}{\\1c${inactiveAss}}`
+            : safeW;
+          return idx === splitIdx - 1 ? `${styled}\\N` : `${styled} `;
+        });
+        const finalTxt = textParts.join('').trim().replace(/\\N\s+/g, '\\N');
+        lines.push(`Dialogue: 1,${fmtAssTime(cursor)},${fmtAssTime(wEnd)},Karaoke,,0,0,0,,{\\an2\\pos(${Math.round(width / 2)},${Math.round(stripY + stripH / 2 + fontSize * 0.92)})}${finalTxt}`);
+        cursor = wEnd;
+      }
+    }
+    return header + lines.join('\n') + '\n';
+  }
+
+  function generateRenderSh() {
+    const bgmVol = state.bgm.enabled ? state.bgm.volume.toFixed(2) : '0.00';
+    const fade = state.bgm.fadeSec.toFixed(1);
+    return `#!/usr/bin/env bash
+set -euo pipefail
+# Batch Caption Studio — Parallel FFmpeg Renderer (macOS / Linux)
+# Place files in: voices/1.mp3 .. 24.mp3, backgrounds/1.mp4 .. 24.mp4, bgm/music.mp3, subtitles/01.ass .. 24.ass
+
+PARALLEL=\${PARALLEL:-4}
+mkdir -p output
+
+BGM_FILE=$(find bgm -maxdepth 1 -type f \\( -iname "*.mp3" -o -iname "*.m4a" -o -iname "*.wav" \\) | head -n 1 || true)
+BGM_VOL="${bgmVol}"
+FADE="${fade}"
+
+render_one() {
+  NUM="$1"
+  PAD=$(printf "%02d" "$NUM")
+  VOICE=$(find voices -maxdepth 1 -type f | grep -E "(^|[^0-9])0*\${NUM}[^0-9]*\\.(mp3|m4a|wav|aac|ogg)$" | head -n 1 || true)
+  BG=$(find backgrounds -maxdepth 1 -type f | grep -E "(^|[^0-9])0*\${NUM}[^0-9]*\\.(mp4|mov|webm|m4v)$" | head -n 1 || true)
+  ASS="subtitles/\${PAD}.ass"
+
+  if [[ -z "$VOICE" || -z "$BG" || ! -f "$ASS" ]]; then
+    echo "[SKIP] Slot $NUM missing voice/bg/ass"
+    return 0
+  fi
+
+  DUR=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$VOICE")
+  FADE_OUT_ST=$(awk "BEGIN {d=$DUR-$FADE; if (d<0) d=0; printf \\"%.2f\\", d}")
+
+  echo "[START] Slot $NUM -> output/video_\${PAD}.mp4 (\${DUR}s)"
+  if [[ -n "$BGM_FILE" && "$BGM_VOL" != "0.00" ]]; then
+    ffmpeg -y -hide_banner -loglevel error \\
+      -stream_loop -1 -i "$BG" -i "$VOICE" -stream_loop -1 -i "$BGM_FILE" \\
+      -filter_complex "[0:v]scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,ass='\${ASS}'[v];[2:a]volume=\${BGM_VOL},afade=t=in:st=0:d=\${FADE},afade=t=out:st=\${FADE_OUT_ST}:d=\${FADE}[bgm];[1:a][bgm]amix=inputs=2:duration=first:normalize=0[a]" \\
+      -map "[v]" -map "[a]" -t "$DUR" -c:v libx264 -preset veryfast -crf 21 -c:a aac -b:a 192k -movflags +faststart \\
+      "output/video_\${PAD}.mp4"
+  else
+    ffmpeg -y -hide_banner -loglevel error \\
+      -stream_loop -1 -i "$BG" -i "$VOICE" \\
+      -vf "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,ass='\${ASS}'" \\
+      -map 0:v -map 1:a -t "$DUR" -c:v libx264 -preset veryfast -crf 21 -c:a aac -b:a 192k -movflags +faststart \\
+      "output/video_\${PAD}.mp4"
+  fi
+  echo "[DONE] output/video_\${PAD}.mp4"
+}
+export -f render_one
+export BGM_FILE BGM_VOL FADE
+
+seq 1 ${state.slots.length} | xargs -n 1 -P "$PARALLEL" bash -c 'render_one "$@"' _
+echo "All parallel renders complete!"
+`;
+  }
+
+  function generateRenderPs1() {
+    const bgmVol = state.bgm.enabled ? state.bgm.volume.toFixed(2) : '0.00';
+    const fade = state.bgm.fadeSec.toFixed(1);
+    return `# Batch Caption Studio — Parallel FFmpeg Renderer (Windows PowerShell 7+)
+param([int]$Parallel = 4)
+New-Item -ItemType Directory -Force -Path output | Out-Null
+$Bgm = Get-ChildItem -Path bgm -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -match '\\.(mp3|m4a|wav)$' } | Select-Object -First 1
+$BgmVol = "${bgmVol}"
+$Fade = ${fade}
+
+1..${state.slots.length} | ForEach-Object -ThrottleLimit $Parallel -Parallel {
+  $Num = $_
+  $Pad = $Num.ToString("00")
+  $Voice = Get-ChildItem -Path voices -File -ErrorAction SilentlyContinue | Where-Object { $_.BaseName -match "(^|\\D)0*$Num(\\D|$)" } | Select-Object -First 1
+  $Bg = Get-ChildItem -Path backgrounds -File -ErrorAction SilentlyContinue | Where-Object { $_.BaseName -match "(^|\\D)0*$Num(\\D|$)" } | Select-Object -First 1
+  $Ass = "subtitles/$Pad.ass"
+  if (-not $Voice -or -not $Bg -or -not (Test-Path $Ass)) { Write-Host "[SKIP] Slot $Num"; return }
+  $Dur = [double](ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 $Voice.FullName)
+  $FadeOutSt = [Math]::Max(0, $Dur - $using:Fade)
+  $Out = "output/video_$Pad.mp4"
+  if ($using:Bgm -and $using:BgmVol -ne "0.00") {
+    $fc = "[0:v]scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,ass='$Ass'[v];[2:a]volume=$using:BgmVol,afade=t=in:st=0:d=$using:Fade,afade=t=out:st=$FadeOutSt:d=$using:Fade[bgm];[1:a][bgm]amix=inputs=2:duration=first:normalize=0[a]"
+    ffmpeg -y -hide_banner -loglevel error -stream_loop -1 -i $Bg.FullName -i $Voice.FullName -stream_loop -1 -i $using:Bgm.FullName -filter_complex $fc -map "[v]" -map "[a]" -t $Dur -c:v libx264 -preset veryfast -crf 21 -c:a aac -b:a 192k $Out
+  } else {
+    ffmpeg -y -hide_banner -loglevel error -stream_loop -1 -i $Bg.FullName -i $Voice.FullName -vf "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,ass='$Ass'" -map 0:v -map 1:a -t $Dur -c:v libx264 -preset veryfast -crf 21 -c:a aac -b:a 192k $Out
+  }
+  Write-Host "[DONE] $Out"
+}
+`;
+  }
+
+  function generateColabNotebook() {
+    const bgmVol = state.bgm.enabled ? state.bgm.volume.toFixed(2) : '0.00';
+    const fade = state.bgm.fadeSec.toFixed(1);
+    const nb = {
+      nbformat: 4,
+      nbformat_minor: 5,
+      metadata: {
+        kernelspec: { display_name: 'Python 3', language: 'python', name: 'python3' },
+        language_info: { name: 'python' }
+      },
+      cells: [
+        {
+          cell_type: 'markdown',
+          metadata: {},
+          source: [
+            '# Batch Caption Studio — Turbo Parallel Colab Renderer\n',
+            'Upload `voices/`, `backgrounds/`, `bgm/`, and the exported `subtitles/` folder (from your Batch Pack ZIP) into Google Drive at `MyDrive/BatchCaptionStudio/`.'
+          ]
+        },
+        {
+          cell_type: 'code',
+          execution_count: null,
+          metadata: {},
+          outputs: [],
+          source: [
+            'from google.colab import drive\n',
+            'drive.mount("/content/drive")\n',
+            '!apt-get -qq update && apt-get -qq install -y ffmpeg fonts-roboto\n',
+            '!fc-cache -fv >/dev/null 2>&1\n'
+          ]
+        },
+        {
+          cell_type: 'code',
+          execution_count: null,
+          metadata: {},
+          outputs: [],
+          source: [
+            'import os, re, glob, subprocess\n',
+            'from concurrent.futures import ThreadPoolExecutor, as_completed\n\n',
+            'BASE = "/content/drive/MyDrive/BatchCaptionStudio"\n',
+            'OUT = os.path.join(BASE, "output")\n',
+            'os.makedirs(OUT, exist_ok=True)\n',
+            `BGM_VOL = ${bgmVol}\n`,
+            `FADE = ${fade}\n`,
+            'PARALLEL = 4\n\n',
+            'def find_by_num(folder, exts, num):\n',
+            '    for f in sorted(glob.glob(os.path.join(BASE, folder, "*"))):\n',
+            '        if not f.lower().endswith(exts): continue\n',
+            '        stem = os.path.splitext(os.path.basename(f))[0]\n',
+            '        m = re.findall(r"\\d+", stem)\n',
+            '        if m and int(m[-1]) == num: return f\n',
+            '    return None\n\n',
+            'nvenc_ok = subprocess.run(["ffmpeg","-encoders"], capture_output=True, text=True).stdout.find("h264_nvenc") != -1\n',
+            'VENC = ["-c:v","h264_nvenc","-preset","p4","-cq","22"] if nvenc_ok else ["-c:v","libx264","-preset","veryfast","-crf","21"]\n',
+            'bgm_files = [f for f in glob.glob(os.path.join(BASE,"bgm","*")) if f.lower().endswith((".mp3",".m4a",".wav"))]\n',
+            'BGM = bgm_files[0] if bgm_files else None\n',
+            'print("GPU NVENC:", nvenc_ok, "| BGM:", BGM)\n\n',
+            'def render_slot(num):\n',
+            '    voice = find_by_num("voices", (".mp3",".m4a",".wav",".aac",".ogg"), num)\n',
+            '    bg = find_by_num("backgrounds", (".mp4",".mov",".webm",".m4v"), num)\n',
+            '    ass = os.path.join(BASE, "subtitles", f"{num:02d}.ass")\n',
+            '    if not voice or not bg or not os.path.exists(ass): return f"SKIP #{num}"\n',
+            '    dur = float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1", voice]).decode().strip())\n',
+            '    fout = max(0.0, dur - FADE)\n',
+            '    out_path = os.path.join(OUT, f"video_{num:02d}.mp4")\n',
+            '    if BGM and BGM_VOL > 0:\n',
+            '        fc = f"[0:v]scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,ass=\'{ass}\'[v];[2:a]volume={BGM_VOL},afade=t=in:st=0:d={FADE},afade=t=out:st={fout:.2f}:d={FADE}[bgm];[1:a][bgm]amix=inputs=2:duration=first:normalize=0[a]"\n',
+            '        cmd = ["ffmpeg","-y","-hide_banner","-loglevel","error","-stream_loop","-1","-i",bg,"-i",voice,"-stream_loop","-1","-i",BGM,"-filter_complex",fc,"-map","[v]","-map","[a]","-t",str(dur)] + VENC + ["-c:a","aac","-b:a","192k","-movflags","+faststart", out_path]\n',
+            '    else:\n',
+            '        cmd = ["ffmpeg","-y","-hide_banner","-loglevel","error","-stream_loop","-1","-i",bg,"-i",voice,"-vf",f"scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,ass=\'{ass}\'","-map","0:v","-map","1:a","-t",str(dur)] + VENC + ["-c:a","aac","-b:a","192k","-movflags","+faststart", out_path]\n',
+            '    subprocess.run(cmd, check=True)\n',
+            '    return f"DONE #{num} -> {out_path}"\n\n',
+            `with ThreadPoolExecutor(max_workers=PARALLEL) as ex:\n`,
+            `    futs = [ex.submit(render_slot, n) for n in range(1, ${state.slots.length + 1})]\n`,
+            '    for f in as_completed(futs): print(f.result())\n'
+          ]
+        }
+      ]
+    };
+    return JSON.stringify(nb, null, 2);
+  }
+
+  function generateReadme() {
+    return `BATCH CAPTION STUDIO — TURBO PARALLEL PACK
+===========================================
+Folder structure required for FFmpeg / Colab:
+  BatchCaptionStudio/
+    voices/       -> 1.mp3, 2.mp3, ... 24.mp3
+    backgrounds/  -> 1.mp4, 2.mp4, ... 24.mp4
+    bgm/          -> background_music.mp3 (1 common track)
+    subtitles/    -> 01.ass, 02.ass, ... (included in this pack!)
+    output/       -> finished MP4 videos appear here
+
+HOW TO RUN ON iPAD (FASTEST — GOOGLE COLAB):
+1. Upload this unzipped folder into Google Drive as MyDrive/BatchCaptionStudio/
+2. Add your 24 voices, 24 background videos, and 1 BGM track.
+3. Open Batch_Caption_Studio_Parallel_Colab.ipynb in Google Colab and Run All.
+4. Finished 1080p MP4s save straight into Google Drive!
+
+HOW TO RUN ON MAC / LINUX:
+  chmod +x render_all_parallel.sh
+  PARALLEL=4 ./render_all_parallel.sh
+
+HOW TO RUN ON WINDOWS (PowerShell 7+):
+  pwsh -File render_all_parallel.ps1 -Parallel 4
+`;
+  }
+
+  function getActiveSubtitleSlots() {
+    const withSrt = state.slots.filter(s => s.srt && s.srt.cues && s.srt.cues.length > 0);
+    return withSrt.length ? withSrt : [state.slots[0]];
+  }
+
+  async function downloadTurboZip(subtitlesOnly = false) {
+    const entries = [];
+    for (const slot of getActiveSubtitleSlots()) {
+      entries.push({
+        name: `subtitles/${pad2(slot.num)}.ass`,
+        blob: new Blob([generateAssForSlot(slot)], { type: 'text/plain;charset=utf-8' })
+      });
+    }
+    if (!subtitlesOnly) {
+      entries.push({ name: 'render_all_parallel.sh', blob: new Blob([generateRenderSh()], { type: 'text/plain' }) });
+      entries.push({ name: 'render_all_parallel.ps1', blob: new Blob([generateRenderPs1()], { type: 'text/plain' }) });
+      entries.push({ name: 'Batch_Caption_Studio_Parallel_Colab.ipynb', blob: new Blob([generateColabNotebook()], { type: 'application/json' }) });
+      entries.push({ name: 'README.txt', blob: new Blob([generateReadme()], { type: 'text/plain' }) });
+    }
+    const zipBlob = await buildStoreZipBlob(entries);
+    triggerSafeDownload(zipBlob, subtitlesOnly ? 'Batch_ASS_Subtitles.zip' : 'Batch_Caption_Studio_Turbo_Pack.zip');
+    toast(subtitlesOnly ? 'Downloaded .ASS subtitles ZIP!' : 'Downloaded Complete Turbo Pack ZIP!', 'ok');
+  }
+
+  /* =========================================================================
+   * 12. UI RENDERERS
+   * ========================================================================= */
+  function renderSlots() {
+    const filter = $('slotFilter').value;
+    const grid = $('slotsGrid');
+    grid.innerHTML = '';
+
+    let readyCount = 0;
+    for (const s of state.slots) {
+      if (isSlotReady(s)) readyCount++;
+    }
+    $('tabReadyCount').textContent = `${readyCount}/${state.slots.length}`;
+    $('slotTotalCount').textContent = String(state.slots.length);
+
+    const visible = state.slots.filter(s => {
+      const ready = isSlotReady(s);
+      const any = !!(s.voice || s.bg || s.srt);
+      if (filter === 'ready') return ready;
+      if (filter === 'filled') return any;
+      if (filter === 'missing') return !ready;
+      return true;
+    });
+
+    for (const slot of visible) {
+      const ready = isSlotReady(slot);
+      const any = !!(slot.voice || slot.bg || slot.srt);
+      const card = document.createElement('div');
+      card.className = `slot-card ${ready ? 'is-ready' : (any ? 'is-partial' : '')}`;
+
+      const badgeHtml = ready
+        ? '<span class="pill green">READY</span>'
+        : any
+          ? '<span class="pill gold">Partial</span>'
+          : '<span class="pill">Empty</span>';
+
+      card.innerHTML = `
+        <div class="slot-head">
+          <div class="slot-num">
+            <div class="slot-num-badge">${pad2(slot.num)}</div>
+            <span>Video #${slot.num}</span>
+          </div>
+          <div style="display:flex; gap:5px; align-items:center;">
+            ${badgeHtml}
+            ${any ? '<button type="button" class="btn btn-xs btn-ghost slot-clear" style="min-height:28px;padding:0 7px;">✕</button>' : ''}
+          </div>
+        </div>
+
+        <div class="slot-item">
+          <div class="slot-item-meta">
+            <div class="slot-item-kind">Voice Audio</div>
+            <div class="slot-item-name ${slot.voice ? '' : 'empty'}">${slot.voice ? escHtml(slot.voice.name) : 'Not added'}</div>
+            ${slot.voice ? `<div class="slot-item-sub">${fmtTime(slot.voice.duration)}</div>` : ''}
+          </div>
+          <div class="slot-item-btns">
+            <label class="btn btn-xs file-btn"><span>${slot.voice ? 'Change' : 'Upload'}</span><input type="file" class="in-voice"></label>
+          </div>
+        </div>
+
+        <div class="slot-item">
+          <div class="slot-item-meta">
+            <div class="slot-item-kind">Background Video</div>
+            <div class="slot-item-name ${slot.bg ? '' : 'empty'}">${slot.bg ? escHtml(slot.bg.name) : 'Not added'}</div>
+            ${slot.bg ? `<div class="slot-item-sub">${slot.bg.isDemo ? 'Demo swaying scene' : `${fmtTime(slot.bg.duration)} loop`}</div>` : ''}
+          </div>
+          <div class="slot-item-btns">
+            <label class="btn btn-xs file-btn"><span>${slot.bg ? 'Change' : 'Upload'}</span><input type="file" class="in-bg"></label>
+          </div>
+        </div>
+
+        <div class="slot-item">
+          <div class="slot-item-meta">
+            <div class="slot-item-kind">SRT Captions</div>
+            <div class="slot-item-name ${slot.srt ? '' : 'empty'}">${slot.srt ? escHtml(slot.srt.name) : 'Not added'}</div>
+            ${slot.srt ? `<div class="slot-item-sub">${slot.srt.cues.length} cues • ${slot.srt.encoding}</div>` : ''}
+          </div>
+          <div class="slot-item-btns">
+            <button type="button" class="btn btn-xs btn-ghost btn-paste">Paste</button>
+            <label class="btn btn-xs file-btn"><span>${slot.srt ? 'Change' : 'Upload'}</span><input type="file" class="in-srt"></label>
+          </div>
+        </div>
+      `;
+
+      // Zero accept attribute on every single per-slot input!
+      card.querySelector('.in-voice').onchange = async (e) => {
+        const f = e.target.files[0]; e.target.value = '';
+        if (f) { await assignFileToSlot('voice', f, slot.num); renderAll(); }
+      };
+      card.querySelector('.in-bg').onchange = async (e) => {
+        const f = e.target.files[0]; e.target.value = '';
+        if (f) { await assignFileToSlot('bg', f, slot.num); renderAll(); }
+      };
+      card.querySelector('.in-srt').onchange = async (e) => {
+        const f = e.target.files[0]; e.target.value = '';
+        if (f) { await assignFileToSlot('srt', f, slot.num); renderAll(); }
+      };
+      card.querySelector('.btn-paste').onclick = () => {
+        state.pasteTargetSlot = slot.num;
+        $('pasteModalTitle').textContent = `Paste SRT for Video #${slot.num}`;
+        $('pasteSrtText').value = slot.srt ? slot.srt.rawText : '';
+        $('pasteModal').classList.add('open');
+      };
+      const clearBtn = card.querySelector('.slot-clear');
+      if (clearBtn) {
+        clearBtn.onclick = async () => {
+          slot.voice = null; slot.bg = null; slot.srt = null;
+          state.selectedForExport.delete(slot.num);
+          await persistSlot(slot);
+          renderAll();
+        };
+      }
+      grid.appendChild(card);
+    }
+  }
+
+  function renderUnmatched() {
+    const card = $('unmatchedCard');
+    const list = $('unmatchedList');
+    $('unmatchedCount').textContent = String(state.unmatched.length);
+    if (!state.unmatched.length) {
+      card.classList.add('hidden');
+      return;
+    }
+    card.classList.remove('hidden');
+    list.innerHTML = '';
+
+    for (const item of state.unmatched) {
+      const row = document.createElement('div');
+      row.className = 'unmatched-item';
+      const opts = state.slots.map(s => `<option value="${s.num}">Slot #${s.num}</option>`).join('');
+      row.innerHTML = `
+        <div style="min-width:0; flex:1;">
+          <div style="font-size:13px; font-weight:700; word-break:break-word;">${escHtml(item.file.name)}</div>
+          <div style="font-size:11px; color:var(--text-dim);">${fmtBytes(item.file.size)}</div>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          <select class="um-kind" style="width:98px; min-height:36px;">
+            <option value="srt" ${item.kind === 'srt' ? 'selected' : ''}>SRT</option>
+            <option value="voice" ${item.kind === 'voice' ? 'selected' : ''}>Voice</option>
+            <option value="bg" ${item.kind === 'bg' ? 'selected' : ''}>BG Video</option>
+          </select>
+          <select class="um-slot" style="width:98px; min-height:36px;">${opts}</select>
+          <button type="button" class="btn btn-xs btn-green um-assign">Assign</button>
+          <button type="button" class="btn btn-xs btn-ghost um-drop">✕</button>
+        </div>
+      `;
+      row.querySelector('.um-assign').onclick = async () => {
+        const k = row.querySelector('.um-kind').value;
+        const n = Number(row.querySelector('.um-slot').value);
+        await assignFileToSlot(k, item.file, n);
+        state.unmatched = state.unmatched.filter(u => u.id !== item.id);
+        renderAll();
+      };
+      row.querySelector('.um-drop').onclick = () => {
+        state.unmatched = state.unmatched.filter(u => u.id !== item.id);
+        renderUnmatched();
+      };
+      list.appendChild(row);
+    }
+  }
+
+  function renderPreviewSlotSelect() {
+    const sel = $('previewSlotSelect');
+    sel.innerHTML = state.slots.map(s =>
+      `<option value="${s.num}" ${s.num === state.previewSlotNum ? 'selected' : ''}>Slot #${pad2(s.num)}${isSlotReady(s) ? ' ✓' : ''}</option>`
+    ).join('');
+  }
+
+  function renderExportChecklist() {
+    const box = $('exportChecklist');
+    box.innerHTML = '';
+    for (const s of state.slots) {
+      const canExport = !!(s.voice && s.srt && s.srt.cues && s.srt.cues.length > 0);
+      const checked = canExport && state.selectedForExport.has(s.num);
+      const label = document.createElement('label');
+      label.className = `check-chip ${checked ? 'checked' : ''} ${canExport ? '' : 'disabled'}`;
+      label.innerHTML = `
+        <input type="checkbox" ${checked ? 'checked' : ''} ${canExport ? '' : 'disabled'}>
+        <span>#${pad2(s.num)} ${canExport ? (s.bg ? 'Ready' : 'No BG*') : 'Incomplete'}</span>
+      `;
+      const cb = label.querySelector('input');
+      cb.onchange = () => {
+        if (cb.checked) state.selectedForExport.add(s.num);
+        else state.selectedForExport.delete(s.num);
+        renderExportChecklist();
+      };
+      box.appendChild(label);
+    }
+    const validSelected = Array.from(state.selectedForExport).filter(n => {
+      const sl = state.slots.find(x => x.num === n);
+      return sl && sl.voice && sl.srt && sl.srt.cues.length > 0;
+    });
+    $('selectedCount').textContent = String(validSelected.length);
+    const firstSlot = validSelected.length
+      ? state.slots.find(x => x.num === validSelected[0])
+      : state.slots[0];
+    $('expFilenamePreview').textContent = buildExportFilename(firstSlot);
+  }
+
+  function selectAllReadySlots() {
+    state.selectedForExport.clear();
+    for (const s of state.slots) {
+      if (s.voice && s.srt && s.srt.cues && s.srt.cues.length > 0) state.selectedForExport.add(s.num);
+    }
+  }
+
+  function syncBgmUI() {
+    $('bgmVolRange').value = String(Math.round(state.bgm.volume * 100));
+    $('bgmVolVal').textContent = `${Math.round(state.bgm.volume * 100)}%`;
+    $('bgmFadeRange').value = String(state.bgm.fadeSec);
+    $('bgmFadeVal').textContent = `${Number(state.bgm.fadeSec).toFixed(1)}s`;
+    $('bgmEnabled').checked = !!state.bgm.enabled;
+    const has = !!state.bgm.blob;
+    $('btnBgmClear').disabled = !has;
+    $('btnBgmTogglePlay').disabled = !has;
+    $('bgmStatusPill').textContent = has ? `${state.bgm.name} (${fmtTime(state.bgm.duration)})` : 'No BGM selected';
+    $('bgmStatusPill').className = has ? 'pill green' : 'pill';
+  }
+
+  function syncStyleInputsFromState() {
+    const st = state.style;
+    $('styleFontFamily').value = st.fontFamily;
+    $('styleFontSize').value = String(st.fontSizePct);
+    $('valFontSize').textContent = `${st.fontSizePct}%`;
+    $('styleStroke').value = String(st.strokeRatio);
+    $('valStroke').textContent = `${st.strokeRatio}x`;
+    $('styleStripH').value = String(st.stripHeightPct);
+    $('valStripH').textContent = `${st.stripHeightPct}%`;
+    $('styleStripOp').value = String(Math.round(st.stripOpacity * 100));
+    $('valStripOp').textContent = `${Math.round(st.stripOpacity * 100)}%`;
+    $('styleLineGap').value = String(st.lineGapRatio);
+    $('valLineGap').textContent = `${st.lineGapRatio}x`;
+    $('styleTextOffset').value = String(st.textOffsetPct);
+    $('valTextOffset').textContent = `${st.textOffsetPct}%`;
+    $('styleActiveColor').value = st.activeColor;
+    $('lblActiveColor').textContent = st.activeColor.toUpperCase();
+    $('styleInactiveColor').value = st.inactiveColor;
+    $('lblInactiveColor').textContent = st.inactiveColor.toUpperCase();
+    $('styleOutlineColor').value = st.outlineColor;
+    $('lblOutlineColor').textContent = st.outlineColor.toUpperCase();
+    $('styleStripColor').value = st.stripColor;
+    $('lblStripColor').textContent = st.stripColor.toUpperCase();
+    $('styleKaraokeEnabled').checked = !!st.karaokeEnabled;
+    $('styleForceTwoLines').checked = !!st.forceTwoLines;
+  }
+
+  function renderAll() {
+    renderSlots();
+    renderUnmatched();
+    renderPreviewSlotSelect();
+    renderExportChecklist();
+    renderDownloadsTray();
+    syncBgmUI();
+    drawPreviewFrame();
+  }
+
+  /* =========================================================================
+   * 13. EVENT WIRING
+   * ========================================================================= */
+  // Tab switching
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.onclick = () => {
+      const target = btn.dataset.tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `panel-${target}`));
+      if (target === 'style') setupPreviewMedia();
+      if (target === 'export') renderExportChecklist();
+      if (target === 'turbo' && $('turboPreviewBox').textContent.startsWith('Click a preview')) {
+        $('turboPreviewBox').textContent = generateAssForSlot(getActiveSubtitleSlots()[0]);
+      }
+    };
+  });
+
+  $('btnGoExport').onclick = () => document.querySelector('.tab-btn[data-tab="export"]').click();
+
+  // Header actions
+  $('btnLoadDemo').onclick = loadDemoBatch;
+  $('btnSampleSrt').onclick = () => {
+    triggerSafeDownload(new Blob([createDemoSrt(1)], { type: 'text/plain;charset=utf-8' }), '1srt.srt');
+    toast('Downloaded sample 1srt.srt', 'ok');
+  };
+  $('btnResetAll').onclick = async () => {
+    if (state.exportRunning) { toast('Cancel running export first.', 'warn'); return; }
+    if (!confirm('Clear all slots, BGM, and saved exports?')) return;
+    stopPreview();
+    state.slots = Array.from({ length: 24 }, (_, i) => createEmptySlot(i + 1));
+    state.bgm = { blob: null, name: '', duration: 0, volume: 0.10, enabled: true, fadeSec: 2.0, url: '' };
+    state.unmatched = [];
+    state.exports = [];
+    state.selectedForExport.clear();
+    await dbClearAll();
+    renderAll();
+    toast('Workspace cleared.', '');
+  };
+
+  // Bulk uploads (zero accept attributes!)
+  $('bulkVoiceInput').onchange = async (e) => { await handleBulkFiles(e.target.files, 'voice'); e.target.value = ''; };
+  $('bulkBgInput').onchange = async (e) => { await handleBulkFiles(e.target.files, 'bg'); e.target.value = ''; };
+  $('bulkSrtInput').onchange = async (e) => { await handleBulkFiles(e.target.files, 'srt'); e.target.value = ''; };
+  $('bulkMixedInput').onchange = async (e) => { await handleBulkFiles(e.target.files, null); e.target.value = ''; };
+
+  $('btnAddSlot').onclick = () => {
+    state.slots.push(createEmptySlot(state.slots.length + 1));
+    renderAll();
+    toast(`Added Slot #${state.slots.length}`, 'ok');
+  };
+  $('slotFilter').onchange = renderSlots;
+  $('btnToggleLog').onclick = () => $('logCard').classList.toggle('hidden');
+  $('btnClearLog').onclick = () => { state.logs = []; $('logBox').innerHTML = ''; $('logCount').textContent = '0'; };
+  $('btnClearUnmatched').onclick = () => { state.unmatched = []; renderUnmatched(); };
+  $('btnTestDemoSrt1').onclick = async () => {
+    const slot = getOrCreateSlot(1);
+    const raw = createDemoSrt(1);
+    slot.srt = { rawText: raw, name: '1srt.srt (demo)', cues: parseSrtText(raw), encoding: 'UTF-8' };
+    await persistSlot(slot);
+    renderAll();
+    toast('Loaded demo SRT into Slot #1!', 'ok');
+  };
+
+  // BGM controls
+  let bgmPreviewAudio = null;
+  $('bgmInput').onchange = async (e) => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    if (bgmPreviewAudio) { bgmPreviewAudio.pause(); bgmPreviewAudio = null; $('btnBgmTogglePlay').textContent = '▶ Test BGM'; }
+    const url = createSafeUrl(f);
+    const duration = await probeMediaDuration(url, false);
+    state.bgm = { ...state.bgm, blob: f, name: f.name, duration: duration || 0, url };
+    await persistBgm();
+    syncBgmUI();
+    addLog(`Common BGM loaded: ${f.name} (${fmtTime(duration)})`, 'ok');
+    toast('Common BGM added!', 'ok');
+  };
+  $('btnBgmClear').onclick = async () => {
+    if (bgmPreviewAudio) { bgmPreviewAudio.pause(); bgmPreviewAudio = null; }
+    state.bgm = { ...state.bgm, blob: null, name: '', duration: 0, url: '' };
+    await persistBgm();
+    syncBgmUI();
+  };
+  $('btnBgmTogglePlay').onclick = () => {
+    if (!state.bgm.url) return;
+    if (bgmPreviewAudio && !bgmPreviewAudio.paused) {
+      bgmPreviewAudio.pause();
+      $('btnBgmTogglePlay').textContent = '▶ Test BGM';
+      return;
+    }
+    bgmPreviewAudio = new Audio(state.bgm.url);
+    bgmPreviewAudio.loop = true;
+    bgmPreviewAudio.volume = state.bgm.volume;
+    bgmPreviewAudio.play().catch(() => {});
+    $('btnBgmTogglePlay').textContent = '⏸ Stop BGM';
+  };
+  $('bgmVolRange').oninput = () => {
+    state.bgm.volume = Number($('bgmVolRange').value) / 100;
+    $('bgmVolVal').textContent = `${Math.round(state.bgm.volume * 100)}%`;
+    if (bgmPreviewAudio) bgmPreviewAudio.volume = state.bgm.volume;
+    if (preview.bgmEl) preview.bgmEl.volume = state.bgm.volume;
+  };
+  $('bgmVolRange').onchange = () => persistBgm();
+  $('bgmFadeRange').oninput = () => {
+    state.bgm.fadeSec = Number($('bgmFadeRange').value);
+    $('bgmFadeVal').textContent = `${state.bgm.fadeSec.toFixed(1)}s`;
+  };
+  $('bgmFadeRange').onchange = () => persistBgm();
+  $('bgmEnabled').onchange = () => { state.bgm.enabled = $('bgmEnabled').checked; persistBgm(); };
+
+  // Preview controls
+  $('previewSlotSelect').onchange = () => { state.previewSlotNum = Number($('previewSlotSelect').value); setupPreviewMedia(); };
+  $('btnPreviewPlay').onclick = togglePreviewPlay;
+  $('btnPreviewReset').onclick = () => {
+    preview.time = 0;
+    if (preview.audioEl) preview.audioEl.currentTime = 0;
+    if (preview.bgmEl) preview.bgmEl.currentTime = 0;
+    $('previewScrub').value = '0';
+    drawPreviewFrame();
+    updatePreviewTimeLabel();
+  };
+  $('previewScrub').oninput = () => {
+    preview.time = Number($('previewScrub').value) || 0;
+    if (preview.videoEl && preview.videoEl.duration) preview.videoEl.currentTime = preview.time % preview.videoEl.duration;
+    if (preview.audioEl) preview.audioEl.currentTime = preview.time;
+    drawPreviewFrame();
+    updatePreviewTimeLabel();
+  };
+
+  // Style controls
+  function bindStyleControl(id, key, transform, labelId, labelFmt) {
+    $(id).oninput = () => {
+      const val = transform($(id).value);
+      state.style[key] = val;
+      if (labelId) $(labelId).textContent = labelFmt(val);
+      drawPreviewFrame();
+    };
+    $(id).onchange = () => persistStyle();
+  }
+  bindStyleControl('styleFontFamily', 'fontFamily', v => v);
+  bindStyleControl('styleFontSize', 'fontSizePct', Number, 'valFontSize', v => `${v}%`);
+  bindStyleControl('styleStroke', 'strokeRatio', Number, 'valStroke', v => `${v}x`);
+  bindStyleControl('styleStripH', 'stripHeightPct', Number, 'valStripH', v => `${v}%`);
+  bindStyleControl('styleStripOp', 'stripOpacity', v => Number(v) / 100, 'valStripOp', v => `${Math.round(v * 100)}%`);
+  bindStyleControl('styleLineGap', 'lineGapRatio', Number, 'valLineGap', v => `${v}x`);
+  bindStyleControl('styleTextOffset', 'textOffsetPct', Number, 'valTextOffset', v => `${v}%`);
+  bindStyleControl('styleActiveColor', 'activeColor', v => v, 'lblActiveColor', v => v.toUpperCase());
+  bindStyleControl('styleInactiveColor', 'inactiveColor', v => v, 'lblInactiveColor', v => v.toUpperCase());
+  bindStyleControl('styleOutlineColor', 'outlineColor', v => v, 'lblOutlineColor', v => v.toUpperCase());
+  bindStyleControl('styleStripColor', 'stripColor', v => v, 'lblStripColor', v => v.toUpperCase());
+  $('styleKaraokeEnabled').onchange = () => { state.style.karaokeEnabled = $('styleKaraokeEnabled').checked; persistStyle(); drawPreviewFrame(); };
+  $('styleForceTwoLines').onchange = () => { state.style.forceTwoLines = $('styleForceTwoLines').checked; persistStyle(); drawPreviewFrame(); };
+  $('btnResetStyle').onclick = () => { state.style = { ...DEFAULT_STYLE }; syncStyleInputsFromState(); persistStyle(); drawPreviewFrame(); };
+
+  $('customFontInput').onchange = async (e) => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    try {
+      const buf = await f.arrayBuffer();
+      const fontName = `UserFont_${Date.now()}`;
+      const face = new FontFace(fontName, buf);
+      await face.load();
+      document.fonts.add(face);
+      state.style.customFontName = fontName;
+      $('customFontStatus').textContent = `Loaded: ${f.name}`;
+      drawPreviewFrame();
+      toast(`Custom font loaded: ${f.name}`, 'ok');
+    } catch (err) {
+      toast('Could not load font file.', 'err');
+    }
+  };
+
+  // Export tab controls
+  $('expFilenameTpl').oninput = renderExportChecklist;
+  $('btnSelAll').onclick = () => { selectAllReadySlots(); renderExportChecklist(); };
+  $('btnSelNone').onclick = () => { state.selectedForExport.clear(); renderExportChecklist(); };
+  $('btnSelRange').onclick = () => {
+    const raw = ($('expRangeInput').value || '').trim();
+    const m = raw.match(/^(\d+)\s*-\s*(\d+)$/);
+    if (!m) { toast('Enter range like 1-6 or 7-12', 'warn'); return; }
+    const a = Number(m[1]), b = Number(m[2]);
+    state.selectedForExport.clear();
+    for (let n = Math.min(a, b); n <= Math.max(a, b); n++) {
+      const s = state.slots.find(x => x.num === n);
+      if (s && s.voice && s.srt && s.srt.cues.length > 0) state.selectedForExport.add(n);
+    }
+    renderExportChecklist();
+  };
+  $('btnStartExport').onclick = () => startBatchExport();
+  $('btnPauseExport').onclick = () => {
+    state.exportPaused = !state.exportPaused;
+    const now = performance.now();
+    for (const l of state.activeLanes.values()) {
+      if (l.status !== 'running') continue;
+      if (state.exportPaused) {
+        l.pauseStartedAt = now;
+        try { if (l.recorder && l.recorder.state === 'recording') l.recorder.pause(); } catch (_) {}
+        try { if (l.voiceEl) l.voiceEl.pause(); } catch (_) {}
+        try { if (l.bgmEl) l.bgmEl.pause(); } catch (_) {}
+        try { if (l.videoEl) l.videoEl.pause(); } catch (_) {}
+      } else {
+        l.pausedTotalMs += (now - l.pauseStartedAt);
+        try { if (l.recorder && l.recorder.state === 'paused') l.recorder.resume(); } catch (_) {}
+        try { if (l.voiceEl) l.voiceEl.play().catch(() => {}); } catch (_) {}
+        try { if (l.bgmEl) l.bgmEl.play().catch(() => {}); } catch (_) {}
+        try { if (l.videoEl) l.videoEl.play().catch(() => {}); } catch (_) {}
+      }
+    }
+    $('btnPauseExport').textContent = state.exportPaused ? '▶ Resume' : '⏸ Pause';
+  };
+  $('btnCancelExport').onclick = () => {
+    state.exportCancelRequested = true;
+    for (const l of state.activeLanes.values()) {
+      if (l.status === 'running' || l.status === 'queued') {
+        l.status = 'skipped';
+        l.stopping = true;
+        cleanupLaneResources(l);
+        setLaneVisualStatus(l, '', 'Cancelled');
+      }
+    }
+    toast('Cancelled running export.', 'warn');
+  };
+  $('btnRetryFailed').onclick = () => {
+    const failedNums = Array.from(state.activeLanes.values())
+      .filter(l => l.status === 'failed')
+      .map(l => l.slot.num);
+    if (failedNums.length) startBatchExport(failedNums);
+  };
+
+  $('btnDownloadZip').onclick = downloadBatchAsZip;
+  $('btnDownloadAllSafe').onclick = () => downloadListStaggered(state.exports.filter(e => e.blob));
+  $('btnDownloadRemaining').onclick = () => downloadListStaggered(state.exports.filter(e => e.blob && !e.downloaded));
+  $('btnClearExports').onclick = async () => {
+    if (!confirm('Delete all exported videos from Downloads Tray & IndexedDB?')) return;
+    for (const ex of state.exports) await dbDelete('exports', ex.id);
+    state.exports = [];
+    renderDownloadsTray();
+  };
+
+  // Turbo tab buttons
+  $('btnDownloadTurboPack').onclick = () => downloadTurboZip(false);
+  $('btnDlAssZip').onclick = () => downloadTurboZip(true);
+  $('btnDlSh').onclick = () => triggerSafeDownload(new Blob([generateRenderSh()], { type: 'text/plain' }), 'render_all_parallel.sh');
+  $('btnDlBat').onclick = () => triggerSafeDownload(new Blob([generateRenderPs1()], { type: 'text/plain' }), 'render_all_parallel.ps1');
+  $('btnDlColab').onclick = () => triggerSafeDownload(new Blob([generateColabNotebook()], { type: 'application/json' }), 'Batch_Caption_Studio_Parallel_Colab.ipynb');
+  $('btnPrevAss').onclick = () => { $('turboPreviewBox').textContent = generateAssForSlot(getActiveSubtitleSlots()[0]); };
+  $('btnPrevSh').onclick = () => { $('turboPreviewBox').textContent = generateRenderSh(); };
+  $('btnPrevReadme').onclick = () => { $('turboPreviewBox').textContent = generateReadme(); };
+
+  // Paste modal
+  function closePasteModal() { $('pasteModal').classList.remove('open'); }
+  $('btnClosePasteModal').onclick = closePasteModal;
+  $('btnCancelPaste').onclick = closePasteModal;
+  $('btnSavePaste').onclick = async () => {
+    const raw = $('pasteSrtText').value || '';
+    const cues = parseSrtText(raw);
+    if (!cues.length) {
+      toast('No valid SRT timestamps found (example: 00:00:00,000 --> 00:00:03,000).', 'warn');
+      return;
+    }
+    const slot = getOrCreateSlot(state.pasteTargetSlot || 1);
+    slot.srt = { rawText: raw, name: `${slot.num}srt_pasted.srt`, cues, encoding: 'Pasted UTF-8' };
+    await persistSlot(slot);
+    if (isSlotReady(slot)) state.selectedForExport.add(slot.num);
+    closePasteModal();
+    renderAll();
+    toast(`Saved ${cues.length} caption cues to Slot #${slot.num}!`, 'ok');
+  };
+
+  // Video preview modal
+  $('btnCloseVideoModal').onclick = () => {
+    const v = $('videoModalEl');
+    v.pause(); v.src = '';
+    $('videoModal').classList.remove('open');
+  };
+  $('videoModal').onclick = (e) => {
+    if (e.target === $('videoModal')) $('btnCloseVideoModal').click();
+  };
+  $('pasteModal').onclick = (e) => {
+    if (e.target === $('pasteModal')) closePasteModal();
+  };
+
+  // Boot
+  state.detectedCodec = detectBestCodec();
+  $('codecPill').textContent = `Codec: ${state.detectedCodec.label}`;
+  addLog(`App initialized. Detected codec: ${state.detectedCodec.label} (${state.detectedCodec.mimeType || 'default'})`, 'info');
+  syncStyleInputsFromState();
+  renderAll();
+  checkPreviousSession();
+})();
+</script>
+</body>
+</html>
